@@ -212,3 +212,77 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('createHttpTransport captures MCP-Protocol-Version from SSE initialize and forwards httpTimeoutMs to authenticateFn', async () => {
+  const seenHeaders = [];
+  let authorized = false;
+  const server = await startMockServer((req, res, rawBody) => {
+    seenHeaders.push({ ...req.headers });
+    const msg = JSON.parse(rawBody);
+
+    if (!authorized) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'invalid_token' }));
+      return;
+    }
+
+    if (msg.method === 'initialize') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Mcp-Session-Id': 'sess_sse_init',
+      });
+      res.write(
+        `data: ${JSON.stringify({
+          jsonrpc: '2.0',
+          id: msg.id,
+          result: { protocolVersion: '2025-11-25', capabilities: {} },
+        })}\n\n`
+      );
+      res.end();
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result: {} }));
+  });
+
+  try {
+    let seenAuthOpts = null;
+    const transport = createHttpTransport({
+      endpoint: server.url,
+      timeoutMs: 12345,
+      allowInteractiveOAuth: true,
+      authenticateFn: async (opts) => {
+        seenAuthOpts = opts;
+        authorized = true;
+        return {
+          origin: new URL(server.url).origin,
+          endpoint: server.url,
+          access_token: 'seed_at_oauth_sse',
+          refresh_token: null,
+        };
+      },
+      log: () => {},
+    });
+
+    const initRes = await transport.send({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: { protocolVersion: '2025-11-25' },
+    });
+    assert.equal(initRes.body.result.protocolVersion, '2025-11-25');
+    assert.equal(seenAuthOpts?.httpTimeoutMs, 12345);
+
+    const pingRes = await transport.send({
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'ping',
+    });
+    assert.deepEqual(pingRes.body.result, {});
+    assert.equal(seenHeaders[2]['mcp-protocol-version'], '2025-11-25');
+    assert.equal(seenHeaders[2]['mcp-session-id'], 'sess_sse_init');
+  } finally {
+    await server.close();
+  }
+});

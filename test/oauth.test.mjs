@@ -9,6 +9,7 @@ import {
   authenticate,
   createPkcePair,
   OAuthError,
+  openSystemBrowser,
   startLoopbackCallbackServer,
 } from '../src/auth.js';
 import { loadCredentials } from '../src/config.js';
@@ -199,5 +200,93 @@ test('loopback callback server rejects mismatched OAuth state', async () => {
     await pending;
   } finally {
     await loopback.close();
+  }
+});
+
+test('openSystemBrowser on win32 passes full OAuth URL with & query params via rundll32 without cmd.exe', () => {
+  const oauthUrl =
+    'https://wikidrive.app/oauth/authorize?response_type=code&client_id=wd_client_1&redirect_uri=http%3A%2F%2F127.0.0.1%3A54321%2Fcallback&code_challenge=abc123&code_challenge_method=S256&state=xyz789';
+  const calls = [];
+  const fakeChild = {
+    on: () => {},
+    unref: () => {},
+  };
+
+  const launched = openSystemBrowser(oauthUrl, {
+    platform: 'win32',
+    spawnFn: (command, args, options) => {
+      calls.push({ command, args, options });
+      return fakeChild;
+    },
+  });
+
+  assert.equal(launched, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, 'rundll32.exe');
+  assert.deepEqual(calls[0].args, ['url.dll,FileProtocolHandler', oauthUrl]);
+  assert.deepEqual(calls[0].options, {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+  });
+
+  // Reject non-http(s) protocols cleanly without spawning
+  assert.equal(
+    openSystemBrowser('file:///C:/Windows/win.ini', {
+      platform: 'win32',
+      spawnFn: () => {
+        throw new Error('should not spawn');
+      },
+    }),
+    false
+  );
+  assert.equal(
+    openSystemBrowser('javascript:alert(1)', {
+      platform: 'win32',
+      spawnFn: () => {
+        throw new Error('should not spawn');
+      },
+    }),
+    false
+  );
+});
+
+test('authenticate handles premature state_mismatch callback inside async openBrowser without unhandledRejection', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-oauth-premature-'));
+  const credsPath = path.join(dir, 'credentials.json');
+  const oauthServer = await startMockOAuthServer();
+  const unhandled = [];
+  const onUnhandled = (reason) => unhandled.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+
+  try {
+    await assert.rejects(
+      () =>
+        authenticate({
+          endpoint: oauthServer.endpoint,
+          credentialsPath: credsPath,
+          timeoutMs: 10000,
+          log: () => {},
+          openBrowser: async (authUrl) => {
+            const parsed = new URL(authUrl);
+            const redirectUri = parsed.searchParams.get('redirect_uri');
+            const tampered = new URL(redirectUri);
+            tampered.searchParams.set('code', 'forged_code');
+            tampered.searchParams.set('state', 'tampered');
+            const res = await fetch(tampered.toString());
+            assert.equal(res.status, 400);
+            // Yield a macrotask while openBrowser is still pending so any unattached rejection would surface
+            await new Promise((resolve) => setTimeout(resolve, 25));
+          },
+        }),
+      (err) => err instanceof OAuthError && err.code === 'state_mismatch'
+    );
+
+    assert.equal(unhandled.length, 0);
+    assert.equal(await loadCredentials(credsPath), null);
+  } finally {
+    process.removeListener('unhandledRejection', onUnhandled);
+    await oauthServer.close();
+    await rm(dir, { recursive: true, force: true });
   }
 });

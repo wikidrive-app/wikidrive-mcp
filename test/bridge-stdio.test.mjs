@@ -260,3 +260,29 @@ test('stdio bridge authenticated mode forwards initialize, tools/list, tools/cal
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('stdio bridge normalizes invalid id types to null in -32600 Invalid Request errors', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-invalid-id-'));
+  try {
+    const input = [
+      JSON.stringify({ jsonrpc: '2.0', id: true, method: 'ping' }),
+      JSON.stringify({ jsonrpc: '2.0', id: { nested: 1 }, method: 'ping' }),
+      JSON.stringify({ jsonrpc: '2.0', id: 'req-42' }),
+    ].join('\n') + '\n';
+
+    const res = await runCli([], {
+      input,
+      env: { WIKIDRIVE_CONFIG_DIR: dir, WIKIDRIVE_ACCESS_TOKEN: '' },
+    });
+    assert.equal(res.code, 0);
+    assert.equal(res.stderr.trim(), '');
+
+    const lines = res.stdout.trim().split(/\r?\n/).map((l) => JSON.parse(l));
+    assert.equal(lines.length, 3);
+    assert.deepEqual(lines[0], { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
+    assert.deepEqual(lines[1], { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
+    assert.deepEqual(lines[2], { jsonrpc: '2.0', id: 'req-42', error: { code: -32600, message: 'Invalid Request' } });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

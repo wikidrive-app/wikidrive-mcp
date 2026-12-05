@@ -156,6 +156,9 @@ export async function startLoopbackCallbackServer({ expectedState, timeoutMs = 1
     resolveCallback = resolve;
     rejectCallback = reject;
   });
+  // Attach a no-op rejection handler immediately so premature /callback errors
+  // arriving before waitForCallback() is awaited never trigger unhandledRejection.
+  callbackPromise.catch(() => {});
 
   const server = http.createServer((req, res) => {
     const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
@@ -249,17 +252,22 @@ export async function startLoopbackCallbackServer({ expectedState, timeoutMs = 1
 
 export function openSystemBrowser(url, { platform = process.platform, spawnFn = spawn } = {}) {
   try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    const safeUrl = parsed.toString();
     let child;
     if (platform === 'win32') {
-      child = spawnFn('cmd.exe', ['/c', 'start', '', url], {
+      child = spawnFn('rundll32.exe', ['url.dll,FileProtocolHandler', safeUrl], {
         detached: true,
         stdio: 'ignore',
         windowsHide: true,
       });
     } else if (platform === 'darwin') {
-      child = spawnFn('open', [url], { detached: true, stdio: 'ignore' });
+      child = spawnFn('open', [safeUrl], { detached: true, stdio: 'ignore' });
     } else {
-      child = spawnFn('xdg-open', [url], { detached: true, stdio: 'ignore' });
+      child = spawnFn('xdg-open', [safeUrl], { detached: true, stdio: 'ignore' });
     }
     child.on?.('error', () => {});
     child.unref?.();
@@ -365,6 +373,8 @@ export async function authenticate({
     expectedState: state,
     timeoutMs,
   });
+  const callbackPromise = loopback.waitForCallback();
+  callbackPromise.catch(() => {});
 
   try {
     const reg = await registerDynamicClient({
@@ -388,7 +398,7 @@ export async function authenticate({
     log(`[wikidrive-mcp] Open this URL to connect your WikiDrive account:\n${authUrl.toString()}`);
     await Promise.resolve(openBrowser(authUrl.toString()));
 
-    const { code } = await loopback.waitForCallback();
+    const { code } = await callbackPromise;
     const tokenPayload = await exchangeAuthorizationCode({
       tokenEndpoint: meta.tokenEndpoint,
       clientId: reg.client_id,

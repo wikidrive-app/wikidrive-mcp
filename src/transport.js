@@ -125,6 +125,7 @@ export function createHttpTransport({
       const record = await authenticateFn({
         endpoint,
         credentialsPath,
+        httpTimeoutMs: timeoutMs,
         fetchFn,
         log,
       });
@@ -218,11 +219,14 @@ export function createHttpTransport({
       if (!events.length) {
         return { status: 200, body: null };
       }
-      if ('id' in message && message.id !== null && message.id !== undefined) {
-        const matched = events.find((e) => e.id === message.id) || events[events.length - 1];
-        return { status: 200, body: matched };
+      const body =
+        'id' in message && message.id !== null && message.id !== undefined
+          ? events.find((e) => e.id === message.id) || events[events.length - 1]
+          : events[events.length - 1];
+      if (message?.method === 'initialize' && body?.result?.protocolVersion) {
+        protocolVersion = body.result.protocolVersion;
       }
-      return { status: 200, body: events[events.length - 1] };
+      return { status: 200, body };
     }
 
     const parsed = await res.json();

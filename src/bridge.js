@@ -155,6 +155,7 @@ export function createBridge({
           const record = await authenticateFn({
             endpoint: config.endpoint,
             credentialsPath: config.credentialsPath,
+            httpTimeoutMs: config.timeoutMs,
             fetchFn,
             log,
           });
@@ -210,8 +211,13 @@ export function createBridge({
     }
 
     if (!isValidRequest(msg)) {
-      const id = msg && typeof msg === 'object' && !Array.isArray(msg) && ('id' in msg) ? msg.id : null;
-      writeMessage(rpcError(id ?? null, -32600, 'Invalid Request'));
+      const hasValidId =
+        msg &&
+        typeof msg === 'object' &&
+        !Array.isArray(msg) &&
+        (typeof msg.id === 'string' || (typeof msg.id === 'number' && Number.isFinite(msg.id)));
+      const id = hasValidId ? msg.id : null;
+      writeMessage(rpcError(id, -32600, 'Invalid Request'));
       return;
     }
 
