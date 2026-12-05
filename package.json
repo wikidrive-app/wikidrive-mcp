@@ -1,7 +1,7 @@
 {
   "name": "wikidrive-mcp",
   "version": "1.0.0",
-  "description": "AI changes. Your way stays. Cross-AI Procedural Brain MCP bridge syncing your 4-layer Know-How Graph, workflows, and reusable templates across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.",
+  "description": "The Portable Procedural Layer for Every AI — AI changes. Your way stays. Zero-dependency MCP bridge syncing your 4-layer Know-How Graph and 34 lossless templates across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.",
   "license": "MIT",
   "type": "module",
   "engines": {

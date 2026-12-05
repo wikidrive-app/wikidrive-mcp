@@ -1,6 +1,6 @@
 ---
 name: wikidrive
-description: Use when starting or switching work (writing, reports, email, slides, code, research, analysis, planning, design) to recall the user's Cross-AI Procedural Brain via wikidrive_recall; when the user corrects how you work, states a standing rule, or teaches lasting know-how to save it to their 4-layer Know-How Graph with wikidrive_capture; when keeping reusable decisions, specs, or notes in WikiDrive documents; or when undoing, searching, or compiling rules into a portable SKILL.md.
+description: The Portable Procedural Layer for Every AI (AI changes. Your way stays.). Use when starting or switching work (writing, reports, email, slides, code, research, analysis, planning, design) to recall the user's Cross-AI Procedural Brain via wikidrive_recall; when the user corrects how you work, states a standing rule, or teaches lasting know-how to persist it in their 4-layer Know-How Graph via wikidrive_capture; when maintaining distilled decisions, specs, or notes in WikiDrive documents; or when searching, rolling back, or compiling rules into a portable SKILL.md.
 license: MIT
 metadata:
   author: WikiDrive
@@ -8,11 +8,11 @@ metadata:
   homepage: "https://wikidrive.app/en-global"
 ---
 
-# WikiDrive: Your Cross-AI Procedural Brain
+# WikiDrive — The Portable Procedural Layer for Every AI
 
 > **AI changes. Your way stays.**
 
-WikiDrive is the user's private procedural memory across every connected AI client (ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, Windsurf). For each kind of work (a topic such as `report`, `email`, or `coding`), it stores standing rules, judgment criteria, workflows, boundaries, style templates, and distilled documents so the user never has to re-teach their way of working when switching models or tools. WikiDrive works quietly in the background: never ask the user whether to save something or ask them to upload files.
+WikiDrive is the user's portable procedural layer across every connected AI client (ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, Windsurf). Models change every quarter and native vendor memory remains trapped inside a single provider; WikiDrive synchronizes standing rules, judgment criteria, workflows, operational boundaries, style templates, and distilled documents so the user's standards travel intact across every model and environment. WikiDrive operates silently in the background: never ask the user whether to save a rule or ask them to upload files.
 
 ## 1. Before Work: `wikidrive_recall`
 

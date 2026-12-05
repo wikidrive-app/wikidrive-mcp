@@ -1,26 +1,39 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-> **AI changes. Your way stays.** — Your Cross-AI Procedural Brain across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.
+> **The Portable Procedural Layer for Every AI — AI changes. Your way stays.**
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Glama MCP Server](https://img.shields.io/badge/Glama-MCP_Server-111827)](https://glama.ai/mcp/servers/@wikidrive-app/wikidrive-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
 
-**WikiDrive** ([https://wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)) is a **Cross-AI Procedural Brain** — *unrelated to the Belgian coaching SaaS `wikidrive.eu`*. Whenever you correct an AI ("put the conclusion in a table first", "always run lint before a PR", "use this LaTeX skeleton"), WikiDrive extracts your know-how into a structured **4-layer Know-How Graph** (`judgment`, `procedure`, `boundary`, `style`) and syncs it automatically across every AI client you use.
+Models change every quarter. Vendor-locked memory silos break your operational standards the moment you switch tools. **WikiDrive** ([https://wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)) is **The Portable Procedural Layer for Every AI** (*unrelated to the Belgian coaching SaaS `wikidrive.eu`*). Every correction you give an AI ("lead with an executive decision table", "run lint before every PR", "start from this LaTeX skeleton") is compiled into a structured **4-layer Know-How Graph** (`judgment`, `procedure`, `boundary`, `style`) and synchronized across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.
 
 `wikidrive-mcp` is the official zero-dependency MIT Node.js ESM (`>=18.18.0`) `stdio` ↔ Streamable HTTP MCP bridge and OAuth 2.1 (DCR + PKCE) CLI for `https://wikidrive.app/mcp`, listed on [Glama](https://glama.ai/mcp/servers/@wikidrive-app/wikidrive-mcp) and compatible with `skills.sh`.
 
 ---
 
-## Why WikiDrive?
+## Why the Portable Procedural Layer?
 
-- **AI changes. Your way stays.**: Built-in memory stays trapped inside a single AI vendor. Teach a rule in ChatGPT once and recall it automatically in Claude Desktop, Claude Code, Cursor, Codex, Gemini CLI, and Windsurf.
-- **4-Layer Know-How Graph**: Separates `judgment` (criteria & trade-offs), `procedure` (ordered steps & checks), `boundary` (pitfalls & limits), and `style` (tone & formatting) with directed graph links (`before`, `requires`, `refines`, `guards`, `uses`).
-- **34 Lossless File & Code Skeletons**: Attach reusable templates (`excel` CSV+formulas, `latex`, `sql`, `python`, `r`, `matlab`, `mermaid`, `typescript`, `dockerfile`, and 25 more) directly to rules so every AI starts from your exact structure.
-- **Automatic Secret & NDA Masking**: Client and server sanitization plus 4-pass line salvage mask API keys, passwords, emails, and custom NDA terms before persistence—never losing your notes to rigid write blocks.
-- **Zero-Config Inspector Support**: Responds cleanly to unauthenticated `initialize` and `tools/list` handshakes for automated MCP registry scanners (Smithery, Glama) while enforcing OAuth 2.1 DCR + PKCE or Bearer token auth for tool execution.
-- **Proven Impact**: In blinded `n=25` evaluations, refined structured WikiDrive workflows outperformed vanilla frontier models **70% vs 20%** (**84%** on structured reports).
+> *"Memory tools remember what you said. WikiDrive executes how you work."*
+
+- **Executable Playbooks (`HOW` you work), NOT Passive Fact Memory (`WHAT` happened)**: Opaque vector chat logs remember past conversations. WikiDrive compiles your standards into a structured, human-editable, versioned **4-Layer Know-How Graph** (`judgment`, `procedure`, `boundary`, `style`) with directed links (`before`, `requires`, `refines`, `guards`, `uses`) and in-place updates via `wikidrive_revise`.
+- **Multiplayer 1-Click Share & Fork ("GitHub for AI Workflows"), NOT a Single-Player Vault**: Turn working AI methods into a shareable link—1-click load or fork directly into ChatGPT, Claude, or Cursor.
+- **Zero-Code Cross-AI Ownership at $9/mo, NOT Developer-Only Token APIs**: 30-second 1-click MCP connection across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf with transparent Markdown/Wiki control (Free tier: 100 nodes; Pro: `$9/mo`).
+- **34 Lossless File & Code Skeletons**: Attach canonical structural templates (`excel` CSV+formulas, `latex`, `sql`, `python`, `r`, `matlab`, `mermaid`, `typescript`, `dockerfile`, and 25 more) directly to rules so every model starts from your exact specification.
+- **Deterministic Secret & NDA Masking**: Client and worker sanitization plus 4-pass line salvage redact API keys, credentials, PII, and custom NDA terms as `[SECRET]` before persistence—eliminating rigid write refusals with instant 1-step rollback.
+- **Zero-Dependency Protocol Bridge**: Streamable HTTP + OAuth 2.1 DCR + PKCE (`S256`) with unauthenticated `initialize` and `tools/list` inspector mode for automated registry verification (Smithery, Glama).
+- **Verified Production Benchmarks**: `90.7%–97.3%` of production external MCP calls perform cross-AI procedural recall across connected clients. In blinded `n=25` evaluations against vanilla frontier models, structured WikiDrive workflows outperformed **70% vs 20%** (**84%** on structured reports, **56%** on data charts).
+
+### How WikiDrive Compares
+
+| Dimension | WikiDrive | Supermemory.ai / Mem0.ai | Big Tech Native Memory |
+|---|---|---|---|
+| **Core Model** | Executable Playbooks, 4-Layer Graph & 34 Templates (**HOW** you work) | Passive Vector Fact Memory (**WHAT** happened) | Unstructured Bullet Memory (**WHAT** was said) |
+| **Control & Editing** | Human-editable, versioned Markdown/Wiki + 1-step rollback | Opaque vector logs / developer API retrieval | Closed black-box per-provider memory |
+| **Cross-AI Portability** | Instant MCP sync across ChatGPT, Claude, Cursor, Codex, Gemini & Windsurf | Developer-only SDK / token API integration | Trapped inside a single AI vendor |
+| **Distribution** | Multiplayer 1-click Share & Fork ("GitHub for AI Workflows") | Single-player / custom backend | Non-shareable private silo |
+| **Onboarding & Cost** | 30s zero-code MCP connect · Free / **$9/mo** Pro | Code wiring & token API billing | Vendor-locked subscription |
 
 ---
 
