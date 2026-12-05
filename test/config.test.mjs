@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import {
+  clearCredentials,
+  ConfigError,
+  DEFAULT_ENDPOINT,
+  loadCredentials,
+  maskToken,
+  PACKAGE_VERSION,
+  parseCliArgs,
+  resolveConfig,
+  saveCredentials,
+  validateEndpointUrl,
+} from '../src/config.js';
+
+test('parseCliArgs parses space and equals flags cleanly', () => {
+  const parsed = parseCliArgs([
+    '--endpoint',
+    'http://127.0.0.1:8787/mcp',
+    '--token=seed_at_0123456789abcdef',
+    '--mode',
+    'directory',
+    '--oauth',
+    '--status',
+  ]);
+  assert.equal(parsed.endpoint, 'http://127.0.0.1:8787/mcp');
+  assert.equal(parsed.token, 'seed_at_0123456789abcdef');
+  assert.equal(parsed.mode, 'directory');
+  assert.equal(parsed.oauth, true);
+  assert.equal(parsed.status, true);
+  assert.equal(parsed.login, false);
+});
+
+test('parseCliArgs rejects unknown flags and missing flag values', () => {
+  assert.throws(() => parseCliArgs(['--unknown']), ConfigError);
+  assert.throws(() => parseCliArgs(['--endpoint']), ConfigError);
+  assert.throws(() => parseCliArgs(['--token', '--oauth']), ConfigError);
+});
+
+test('validateEndpointUrl rejects non-http protocols and embedded credentials', () => {
+  assert.equal(validateEndpointUrl('https://wikidrive.app/mcp'), 'https://wikidrive.app/mcp');
+  assert.throws(() => validateEndpointUrl('ftp://wikidrive.app/mcp'), ConfigError);
+  assert.throws(() => validateEndpointUrl('https://user:pass@wikidrive.app/mcp'), ConfigError);
+  assert.throws(() => validateEndpointUrl('not-a-url'), ConfigError);
+});
+
+test('saveCredentials, loadCredentials, and clearCredentials manage 0600 credentials', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-cfg-'));
+  try {
+    const credsPath = path.join(dir, 'nested', 'credentials.json');
+    await saveCredentials(credsPath, {
+      origin: 'https://wikidrive.app',
+      endpoint: DEFAULT_ENDPOINT,
+      client_id: 'client_123',
+      redirect_uri: 'http://127.0.0.1:4321/callback',
+      access_token: 'seed_at_' + 'a'.repeat(64),
+      refresh_token: 'rt_123',
+    });
+
+    if (process.platform !== 'win32') {
+      const info = await stat(credsPath);
+      assert.equal(info.mode & 0o777, 0o600);
+    }
+
+    const loaded = await loadCredentials(credsPath);
+    assert.equal(loaded.client_id, 'client_123');
+    assert.equal(loaded.access_token, 'seed_at_' + 'a'.repeat(64));
+
+    await clearCredentials(credsPath);
+    assert.equal(await loadCredentials(credsPath), null);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('loadCredentials rejects malformed JSON', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-bad-'));
+  try {
+    const { writeFile } = await import('node:fs/promises');
+    const credsPath = path.join(dir, 'credentials.json');
+    await writeFile(credsPath, '{not valid json', 'utf8');
+    await assert.rejects(() => loadCredentials(credsPath), ConfigError);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('resolveConfig enforces CLI > env > credentials precedence and origin isolation', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-prec-'));
+  try {
+    const credsPath = path.join(dir, 'credentials.json');
+    await saveCredentials(credsPath, {
+      origin: 'https://wikidrive.app',
+      endpoint: DEFAULT_ENDPOINT,
+      client_id: 'cid_saved',
+      access_token: 'seed_at_saved',
+      refresh_token: 'rt_saved',
+    });
+
+    // 1. Credentials fallback
+    const fromCreds = await resolveConfig({ argv: [], env: { WIKIDRIVE_CONFIG_DIR: dir } });
+    assert.equal(fromCreds.token, 'seed_at_saved');
+    assert.equal(fromCreds.tokenSource, 'credentials');
+    assert.equal(fromCreds.refreshToken, 'rt_saved');
+
+    // 2. Env overrides credentials
+    const fromEnv = await resolveConfig({
+      argv: [],
+      env: {
+        WIKIDRIVE_CONFIG_DIR: dir,
+        WIKIDRIVE_ACCESS_TOKEN: 'seed_at_env',
+        WIKIDRIVE_MODE: 'directory',
+      },
+    });
+    assert.equal(fromEnv.token, 'seed_at_env');
+    assert.equal(fromEnv.tokenSource, 'env');
+    assert.equal(fromEnv.mode, 'directory');
+
+    // 3. CLI overrides env and credentials
+    const fromCli = await resolveConfig({
+      argv: ['--token', 'seed_at_cli', '--mode', 'default'],
+      env: {
+        WIKIDRIVE_CONFIG_DIR: dir,
+        WIKIDRIVE_ACCESS_TOKEN: 'seed_at_env',
+        WIKIDRIVE_MODE: 'directory',
+      },
+    });
+    assert.equal(fromCli.token, 'seed_at_cli');
+    assert.equal(fromCli.tokenSource, 'cli');
+    assert.equal(fromCli.mode, 'default');
+
+    // 4. Origin isolation: credentials for wikidrive.app are not used for a different endpoint origin
+    const otherEndpoint = await resolveConfig({
+      argv: ['--endpoint', 'http://127.0.0.1:9999/mcp'],
+      env: { WIKIDRIVE_CONFIG_DIR: dir },
+    });
+    assert.equal(otherEndpoint.token, null);
+    assert.equal(otherEndpoint.tokenSource, 'none');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('maskToken masks long and short tokens safely and PACKAGE_VERSION is present', () => {
+  assert.equal(maskToken(null), '(none)');
+  assert.equal(maskToken('short'), '***');
+  assert.equal(maskToken('seed_at_0123456789abcdef'), 'seed_at_0123...cdef');
+  assert.match(PACKAGE_VERSION, /^\d+\.\d+\.\d+/);
+});

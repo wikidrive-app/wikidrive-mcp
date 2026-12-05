@@ -1,0 +1,28 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      wikidriveAccessToken:
+        type: string
+        title: WikiDrive Access Token (Optional)
+        description: Optional OAuth bearer token (seed_at_...) from https://wikidrive.app/en-global/connect. Leave empty for unauthenticated schema inspection or browser OAuth login.
+      mode:
+        type: string
+        enum:
+          - ""
+          - "directory"
+        default: ""
+        title: Tool Mode (Optional)
+        description: Optional mode override. Set to "directory" for strict request-only behavior (X-WikiDrive-Mode: directory).
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["bin/wikidrive-mcp.js"],
+      env: {
+        ...(config.wikidriveAccessToken ? { WIKIDRIVE_ACCESS_TOKEN: config.wikidriveAccessToken } : {}),
+        ...(config.mode ? { WIKIDRIVE_MODE: config.mode } : {})
+      }
+    })
+  exampleConfig: {}

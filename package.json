@@ -1,0 +1,50 @@
+{
+  "name": "wikidrive-mcp",
+  "version": "1.0.0",
+  "description": "AI changes. Your way stays. Cross-AI Procedural Brain MCP bridge syncing your 4-layer Know-How Graph, workflows, and reusable templates across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "bin": {
+    "wikidrive-mcp": "./bin/wikidrive-mcp.js"
+  },
+  "main": "./src/index.js",
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "README.md",
+    "LICENSE",
+    "smithery.yaml",
+    "glama.json",
+    "Dockerfile"
+  ],
+  "scripts": {
+    "start": "node bin/wikidrive-mcp.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "wikidrive",
+    "ai-memory",
+    "procedural-memory",
+    "know-how-graph",
+    "cross-ai",
+    "claude",
+    "cursor",
+    "chatgpt",
+    "codex",
+    "gemini"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wikidrive-app/wikidrive-mcp.git"
+  },
+  "homepage": "https://wikidrive.app/en-global?utm_source=github&utm_medium=oss_mcp&utm_campaign=plg_launch",
+  "bugs": {
+    "url": "https://github.com/wikidrive-app/wikidrive-mcp/issues"
+  }
+}

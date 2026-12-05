@@ -1,0 +1,22 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": [
+    "wikidrive-official"
+  ],
+  "name": "wikidrive-mcp",
+  "description": "Cross-AI Procedural Brain MCP bridge. Sync your 4-layer Know-How Graph, workflows, and reusable templates across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.",
+  "environmentVariables": [
+    {
+      "name": "WIKIDRIVE_ACCESS_TOKEN",
+      "description": "Optional OAuth bearer token (seed_at_*) for headless MCP tool calls. Not required for tools/list inspection.",
+      "required": false,
+      "secret": true
+    },
+    {
+      "name": "WIKIDRIVE_MODE",
+      "description": "Optional mode override (set to 'directory' for strict request-only behavior).",
+      "required": false,
+      "secret": false
+    }
+  ]
+}
