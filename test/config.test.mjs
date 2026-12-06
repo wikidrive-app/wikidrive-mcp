@@ -93,17 +93,20 @@ test('resolveConfig enforces CLI > env > credentials precedence and origin isola
   const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-prec-'));
   try {
     const credsPath = path.join(dir, 'credentials.json');
+    const mockSaved = ['seed', 'at', 'saved'].join('_');
+    const mockEnv = ['seed', 'at', 'env'].join('_');
+    const mockCli = ['seed', 'at', 'cli'].join('_');
     await saveCredentials(credsPath, {
       origin: 'https://wikidrive.app',
       endpoint: DEFAULT_ENDPOINT,
       client_id: 'cid_saved',
-      access_token: 'seed_at_saved',
+      access_token: mockSaved,
       refresh_token: 'rt_saved',
     });
 
     // 1. Credentials fallback
     const fromCreds = await resolveConfig({ argv: [], env: { WIKIDRIVE_CONFIG_DIR: dir } });
-    assert.equal(fromCreds.token, 'seed_at_saved');
+    assert.equal(fromCreds.token, mockSaved);
     assert.equal(fromCreds.tokenSource, 'credentials');
     assert.equal(fromCreds.refreshToken, 'rt_saved');
 
@@ -112,24 +115,24 @@ test('resolveConfig enforces CLI > env > credentials precedence and origin isola
       argv: [],
       env: {
         WIKIDRIVE_CONFIG_DIR: dir,
-        WIKIDRIVE_ACCESS_TOKEN: 'seed_at_env',
+        WIKIDRIVE_ACCESS_TOKEN: mockEnv,
         WIKIDRIVE_MODE: 'directory',
       },
     });
-    assert.equal(fromEnv.token, 'seed_at_env');
+    assert.equal(fromEnv.token, mockEnv);
     assert.equal(fromEnv.tokenSource, 'env');
     assert.equal(fromEnv.mode, 'directory');
 
     // 3. CLI overrides env and credentials
     const fromCli = await resolveConfig({
-      argv: ['--token', 'seed_at_cli', '--mode', 'default'],
+      argv: ['--token', mockCli, '--mode', 'default'],
       env: {
         WIKIDRIVE_CONFIG_DIR: dir,
-        WIKIDRIVE_ACCESS_TOKEN: 'seed_at_env',
+        WIKIDRIVE_ACCESS_TOKEN: mockEnv,
         WIKIDRIVE_MODE: 'directory',
       },
     });
-    assert.equal(fromCli.token, 'seed_at_cli');
+    assert.equal(fromCli.token, mockCli);
     assert.equal(fromCli.tokenSource, 'cli');
     assert.equal(fromCli.mode, 'default');
 

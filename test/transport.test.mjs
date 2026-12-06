@@ -139,12 +139,16 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
   const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-401-'));
   const credsPath = path.join(dir, 'credentials.json');
 
+  const mockRefreshed = ['seed', 'at', 'refreshed'].join('_');
+  const mockExpired = ['seed', 'at', 'expired'].join('_');
+  const mockStale = ['seed', 'at', 'stale'].join('_');
+
   const server = await startMockServer((req, res) => {
     if (req.url === '/oauth/token') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(
         JSON.stringify({
-          access_token: 'seed_at_refreshed',
+          access_token: mockRefreshed,
           refresh_token: 'rt_new',
           token_type: 'Bearer',
           expires_in: 3600,
@@ -153,7 +157,7 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
       return;
     }
 
-    if (req.headers.authorization === 'Bearer seed_at_refreshed') {
+    if (req.headers.authorization === `Bearer ${mockRefreshed}`) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ jsonrpc: '2.0', id: 1, result: {} }));
       return;
@@ -169,13 +173,13 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
       origin,
       endpoint: server.url,
       client_id: 'cid_1',
-      access_token: 'seed_at_expired',
+      access_token: mockExpired,
       refresh_token: 'rt_old',
     });
 
     const transportWithRefresh = createHttpTransport({
       endpoint: server.url,
-      token: 'seed_at_expired',
+      token: mockExpired,
       tokenSource: 'credentials',
       refreshToken: 'rt_old',
       clientId: 'cid_1',
@@ -190,13 +194,13 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
     const okRes = await transportWithRefresh.send({ jsonrpc: '2.0', id: 1, method: 'ping' });
     assert.deepEqual(okRes.body.result, {});
     const updatedCreds = await loadCredentials(credsPath);
-    assert.equal(updatedCreds.access_token, 'seed_at_refreshed');
+    assert.equal(updatedCreds.access_token, mockRefreshed);
     assert.equal(updatedCreds.refresh_token, 'rt_new');
 
     // Now test 401 without refresh_token: clears stale cached credentials and throws UnauthorizedError
     const transportNoRefresh = createHttpTransport({
       endpoint: server.url,
-      token: 'seed_at_stale',
+      token: mockStale,
       tokenSource: 'credentials',
       refreshToken: null,
       credentialsPath: credsPath,

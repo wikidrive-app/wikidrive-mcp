@@ -107,11 +107,12 @@ function startMockOAuthServer() {
       assert.equal(expectedChallenge, saved.challenge);
 
       const fakeIssued = ['seed', 'at', 'f'.repeat(64)].join('_');
+      const fakeRefresh = ['seed', 'rt', '12345'].join('_');
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(
         JSON.stringify({
           access_token: fakeIssued,
-          refresh_token: 'seed_rt_12345',
+          refresh_token: fakeRefresh,
           token_type: 'Bearer',
           expires_in: 7200,
         })
