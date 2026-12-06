@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
 
 [![wikidrive-app/wikidrive-mcp MCP server](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp/badges/score.svg)](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
+[![MCP Badge](https://lobehub.com/badge/mcp/wikidrive-app-wikidrive-mcp)](https://lobehub.com/mcp/wikidrive-app-wikidrive-mcp)
 
 `wikidrive-mcp` is the official MCP server package for [WikiDrive](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp). It is a small, zero-dependency Node.js (18.18+) `stdio` bridge to the hosted WikiDrive MCP endpoint `https://wikidrive.app/mcp`, with OAuth 2.1 sign-in (dynamic client registration + PKCE). You can also connect to the hosted endpoint directly, without this package.
 
@@ -202,6 +203,7 @@ WikiDrive MCP is listed on [Glama](https://glama.ai/mcp/servers/wikidrive-app/wi
 - **Home:** [wikidrive.app/en-global](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 - **Connect guide:** [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 - **Glama listing:** [glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
+- **LobeHub MCP listing:** [lobehub.com/mcp/wikidrive-app-wikidrive-mcp](https://lobehub.com/mcp/wikidrive-app-wikidrive-mcp)
 - **Privacy policy:** [wikidrive.app/en-global/privacy](https://wikidrive.app/en-global/privacy)
 - **Terms of service:** [wikidrive.app/en-global/terms](https://wikidrive.app/en-global/terms)
 - **Support:** `support@wikidrive.app`
