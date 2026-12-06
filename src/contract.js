@@ -18,7 +18,7 @@ export const SERVER_INFO = {
 };
 
 export const INSPECTOR_INSTRUCTIONS =
-  'WikiDrive is your Cross-AI Procedural Brain: a 4-layer Know-How Graph (judgment, procedure, boundary, style) with 34 reusable code/table/LaTeX templates and automatic secret masking synced across connected AIs. Call wikidrive_recall before substantive work, wikidrive_capture to save standing rules, and wikidrive_create_doc for distilled reusable knowledge.';
+  'WikiDrive keeps the user’s working rules (judgment, procedure, boundary, style), saved prompts and documents, with automatic secret masking, for every connected AI. Call wikidrive_recall before substantive work, wikidrive_capture to save standing rules, and wikidrive_create_doc for distilled reusable knowledge.';
 
 export function negotiateProtocolVersion(requested) {
   if (typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested)) {

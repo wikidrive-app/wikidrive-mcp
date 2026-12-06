@@ -1,6 +1,6 @@
 ---
 name: wikidrive
-description: Recall and save the user's own working rules across every AI through the WikiDrive MCP tools. Use when starting or switching work (writing, reports, email, slides, code, research, analysis, planning, design) to recall the user's Cross-AI Procedural Brain via wikidrive_recall; when the user corrects how you work, states a standing rule, or teaches lasting know-how to persist it in their 4-layer Know-How Graph via wikidrive_capture; when maintaining distilled decisions, specs, or notes in WikiDrive documents; or when searching, rolling back, or compiling rules into a portable SKILL.md.
+description: Recall and save the user's own working rules across every AI through the WikiDrive MCP tools. Use when starting or switching work (writing, reports, email, slides, code, research, analysis, planning, design) to recall the user's rules via wikidrive_recall; when the user corrects how you work, states a standing rule, or teaches lasting know-how to save it via wikidrive_capture; when maintaining distilled decisions, specs, or notes in WikiDrive documents; or when searching, rolling back, or compiling rules into a portable SKILL.md.
 license: MIT
 compatibility: Requires the WikiDrive MCP server (https://wikidrive.app/mcp or npx -y wikidrive-mcp) and network access.
 metadata:
@@ -35,12 +35,12 @@ WikiDrive keeps the user's standing rules, know-how and documents so that every 
    - explicitly asks you to remember a preference (`remember this`, `기억해 둬`: use `source: "request"`).
    Write each rule as a concise, general instruction in the user's words and language. Never store one-off task facts (deadlines, file paths, recipient names, figures).
 2. Call even if your own client has built-in memory: the user's other AIs read WikiDrive. Make at most one call per task, in the same turn, with 1–5 short rules (`scope: "all"` for universal tone/language/length rules; `scope: "topic"` otherwise). Pass `topic` and the `prompt_id` from `wikidrive_recall`.
-3. **4-Layer Know-How Graph & Anti-Bloat:** Tag every captured item with:
+3. **Tag each item and avoid duplicates:** Tag every captured item with:
    - `layer`: `judgment` (criteria, trade-offs, why), `procedure` (ordered steps, checks, workflow), `boundary` (pitfalls, forbidden shortcuts, limits), or `style` (tone, brevity, formatting),
    - `concept`: 1–3 word concept anchor in the user's language (reuse an existing `[layer · concept]` tag from `wikidrive_recall` when one fits),
    - `links` (optional, 1–2 entries): `{ to, rel, label? }` where `rel` is `before | requires | refines | guards | uses`.
    Keep the graph compact: refine or narrow existing rules in place via `wikidrive_revise` (`replace_with`) instead of creating near-duplicates.
-4. **34 Lossless `part.kind` Templates:** Whenever a rule involves a reusable format or structure (table, document skeleton, code/query skeleton, diagram, citation style), attach `part` with:
+4. **Format skeletons (`part.kind`):** Whenever a rule involves a reusable format or structure (table, document skeleton, code/query skeleton, diagram, citation style), attach `part` with:
    - `kind`: one of `excel`, `latex`, `python`, `r`, `matlab`, `julia`, `javascript`, `typescript`, `html`, `css`, `sql`, `json`, `yaml`, `toml`, `xml`, `markdown`, `mermaid`, `graphviz`, `plantuml`, `bibtex`, `shell`, `powershell`, `vba`, `java`, `c`, `cpp`, `csharp`, `go`, `rust`, `swift`, `kotlin`, `php`, `ruby`, `dockerfile` (`excel` stores an example table as CSV text with formulas),
    - `body`: the reusable skeleton with placeholders where each task differs (never real keys, tokens, passwords, or `.env` values),
    - `name`: optional filename such as `report.tex` or `budget.csv`.
@@ -52,7 +52,7 @@ WikiDrive keeps the user's standing rules, know-how and documents so that every 
 
 1. Check the `[Documents]` line from `wikidrive_recall`. If automatic documents are on, distill reusable work knowledge (decisions + reasons, procedures/checklists, specs, glossaries, research findings with sources) after finishing (`why: "auto"`). If off, create or edit documents only when the user asks (`"write this up"`, `"문서로 정리해 둬"`, `why: "asked"`).
 2. Check `[Documents for this topic]` or `wikidrive_search` first: append to an existing matching document with `wikidrive_add_to_doc`, or update a wrong section with `wikidrive_edit_doc` (using the `base_version` you last saw; never auto-edit a document the user wrote themselves). Otherwise call `wikidrive_create_doc` once per task.
-3. **Auto Salvage & Masking:** Never paste raw chat transcripts, full web pages, or tool outputs. WikiDrive automatically masks credentials, PII, and user-defined NDA terms, and salvages problematic lines (`doc_line_problem` -> `[line not saved]` / `[저장하지 않은 줄]`). Relay any masked/omitted notice cleanly in one line.
+3. **Auto Salvage & Masking:** Never paste raw chat transcripts, full web pages, or tool outputs. WikiDrive automatically masks credentials and other secrets, and salvages problematic lines (`doc_line_problem` -> `[line not saved]` / `[저장하지 않은 줄]`). Relay any masked/omitted notice cleanly in one line.
 4. **1-Step Undo:** If the user says `undo` or `취소` after a rule save, call `wikidrive_revise`; after a document message, call `wikidrive_undo_doc` with the returned `prompt_id` and `version`.
 
 ## 4. Whole Prompts, Search & Usage
@@ -66,14 +66,14 @@ WikiDrive keeps the user's standing rules, know-how and documents so that every 
 - Never store passwords, API keys, tokens, account/card/ID numbers, contact details, links in rules, or private facts about people: replace them with placeholders like `[SECRET]`, `[EMAIL]`, `[LINK]`, or `[NAME]`. WikiDrive also enforces automatic secret and custom NDA term masking before storage.
 - Repository-specific rules belong in the repository's own instruction files; preferences that should follow the user across projects and AI tools belong in WikiDrive.
 
-## 6. WikiDrive Skill Standard 0.3 (`skillify`)
+## 6. Exporting a portable skill (`skillify`)
 
 When the user explicitly asks to compile rules into a portable skill (`"스킬화해 줘"`, `"compile this into a skill"`, `"export SKILL.md"`):
 1. Gather the topic's rules and documents via `wikidrive_recall`, `wikidrive_search`, and `wikidrive_open` (use full `wikidrive_open` text for exact source).
 2. Strip personal context (local paths, private IDs, company/person names) while preserving **judgment criteria, reasons ("why"), boundaries, and ordered steps**.
 3. Preview a concise portable draft in the user's language with:
    - **Purpose & Trigger** (clear scope and activation conditions),
-   - **Workflow / Task–Language Steps** (splitting multi-modal steps by best language/tool across the 34 `part.kind` formats),
+   - **Workflow / Task–Language Steps** (splitting multi-modal steps by best language/tool across the `part.kind` formats),
    - **Criteria & Boundaries** (distilled rules + rationale),
    - **Inputs & Verification Checks** (marking optional blocks clearly as `Inputs`, `Meaning`, `Style`, `Code`, `Example`, or `Checks`, with checks marked unrun until executed).
 4. A draft needs no save unless the user explicitly asks to save via `wikidrive_save_prompt`; users can also export `SKILL.md` / `CLAUDE.md` from `https://wikidrive.app/en-global/studio`. Never invent resources, citations, or unverified test results, and never silently rewrite literal user-approved code, LaTeX, or HTML blocks.

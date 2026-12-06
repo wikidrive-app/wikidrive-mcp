@@ -9,7 +9,7 @@
     "node": ">=18.18.0"
   },
   "bin": {
-    "wikidrive-mcp": "./bin/wikidrive-mcp.js"
+    "wikidrive-mcp": "bin/wikidrive-mcp.js"
   },
   "main": "./src/index.js",
   "files": [
@@ -17,13 +17,12 @@
     "src/",
     "skills/",
     "README.md",
-    "LICENSE",
-    "glama.json",
-    "Dockerfile"
+    "LICENSE"
   ],
   "scripts": {
     "start": "node bin/wikidrive-mcp.js",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
     "mcp",
@@ -41,7 +40,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/wikidrive-app/wikidrive-mcp.git"
+    "url": "git+https://github.com/wikidrive-app/wikidrive-mcp.git"
   },
   "homepage": "https://wikidrive.app/en-global?utm_source=github&utm_medium=oss_mcp&utm_campaign=plg_launch",
   "bugs": {

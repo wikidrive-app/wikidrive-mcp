@@ -11,7 +11,7 @@ import {
 
 function printHelp() {
   process.stdout.write(`wikidrive-mcp v${PACKAGE_VERSION}
-Cross-AI Procedural Brain MCP stdio bridge for https://wikidrive.app/mcp
+MCP stdio bridge for WikiDrive (https://wikidrive.app/mcp)
 
 Usage:
   wikidrive-mcp [options]

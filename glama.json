@@ -2,21 +2,5 @@
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "maintainers": [
     "wikidrive-official"
-  ],
-  "name": "wikidrive-mcp",
-  "description": "The Portable Procedural Layer for Every AI. AI changes. Your way stays. Sync your 4-layer Know-How Graph, operational boundaries, and 34 lossless templates across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.",
-  "environmentVariables": [
-    {
-      "name": "WIKIDRIVE_ACCESS_TOKEN",
-      "description": "Optional OAuth bearer token (seed_at_*) for headless MCP tool calls. Not required for tools/list inspection.",
-      "required": false,
-      "secret": true
-    },
-    {
-      "name": "WIKIDRIVE_MODE",
-      "description": "Optional mode override (set to 'directory' for strict request-only behavior).",
-      "required": false,
-      "secret": false
-    }
   ]
 }
