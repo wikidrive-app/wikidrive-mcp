@@ -1,49 +1,39 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-> **The Portable Procedural Layer for Every AI — AI changes. Your way stays.**
+**Stop repeating yourself to AI.** Tell any AI how you work once. WikiDrive keeps it, and every AI you connect (ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, Windsurf) follows it the next time you do that kind of work.
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
-[![Glama MCP Server](https://img.shields.io/badge/Glama-MCP_Server-111827)](https://glama.ai/mcp/servers/@wikidrive-app/wikidrive-mcp)
+[![npm](https://img.shields.io/npm/v/wikidrive-mcp)](https://www.npmjs.com/package/wikidrive-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
 
-Models change every quarter. Vendor-locked memory silos break your operational standards the moment you switch tools. **WikiDrive** ([https://wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)) is **The Portable Procedural Layer for Every AI** (*unrelated to the Belgian coaching SaaS `wikidrive.eu`*). Every correction you give an AI ("lead with an executive decision table", "run lint before every PR", "start from this LaTeX skeleton") is compiled into a structured **4-layer Know-How Graph** (`judgment`, `procedure`, `boundary`, `style`) and synchronized across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.
+[![wikidrive-app/wikidrive-mcp MCP server](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp/badges/score.svg)](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
 
-`wikidrive-mcp` is the official zero-dependency MIT Node.js ESM (`>=18.18.0`) `stdio` ↔ Streamable HTTP MCP bridge and OAuth 2.1 (DCR + PKCE) CLI for `https://wikidrive.app/mcp`, listed on [Glama](https://glama.ai/mcp/servers/@wikidrive-app/wikidrive-mcp) and compatible with `skills.sh`.
-
----
-
-## Why the Portable Procedural Layer?
-
-> *"Memory tools remember what you said. WikiDrive executes how you work."*
-
-- **Executable Playbooks (`HOW` you work), NOT Passive Fact Memory (`WHAT` happened)**: Opaque vector chat logs remember past conversations. WikiDrive compiles your standards into a structured, human-editable, versioned **4-Layer Know-How Graph** (`judgment`, `procedure`, `boundary`, `style`) with directed links (`before`, `requires`, `refines`, `guards`, `uses`) and in-place updates via `wikidrive_revise`.
-- **Multiplayer 1-Click Share & Fork ("GitHub for AI Workflows"), NOT a Single-Player Vault**: Turn working AI methods into a shareable link—1-click load or fork directly into ChatGPT, Claude, or Cursor.
-- **Zero-Code Cross-AI Ownership at $9/mo, NOT Developer-Only Token APIs**: 30-second 1-click MCP connection across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf with transparent Markdown/Wiki control (Free tier: 100 nodes; Pro: `$9/mo`).
-- **34 Lossless File & Code Skeletons**: Attach canonical structural templates (`excel` CSV+formulas, `latex`, `sql`, `python`, `r`, `matlab`, `mermaid`, `typescript`, `dockerfile`, and 25 more) directly to rules so every model starts from your exact specification.
-- **Deterministic Secret & NDA Masking**: Client and worker sanitization plus 4-pass line salvage redact API keys, credentials, PII, and custom NDA terms as `[SECRET]` before persistence—eliminating rigid write refusals with instant 1-step rollback.
-- **Zero-Dependency Protocol Bridge**: Streamable HTTP + OAuth 2.1 DCR + PKCE (`S256`) with unauthenticated `initialize` and `tools/list` inspector mode for automated registry verification (Smithery, Glama).
-- **Verified Production Benchmarks**: `90.7%–97.3%` of production external MCP calls perform cross-AI procedural recall across connected clients. In blinded `n=25` evaluations against vanilla frontier models, structured WikiDrive workflows outperformed **70% vs 20%** (**84%** on structured reports, **56%** on data charts).
-
-### How WikiDrive Compares
-
-| Dimension | WikiDrive | Supermemory.ai / Mem0.ai | Big Tech Native Memory |
-|---|---|---|---|
-| **Core Model** | Executable Playbooks, 4-Layer Graph & 34 Templates (**HOW** you work) | Passive Vector Fact Memory (**WHAT** happened) | Unstructured Bullet Memory (**WHAT** was said) |
-| **Control & Editing** | Human-editable, versioned Markdown/Wiki + 1-step rollback | Opaque vector logs / developer API retrieval | Closed black-box per-provider memory |
-| **Cross-AI Portability** | Instant MCP sync across ChatGPT, Claude, Cursor, Codex, Gemini & Windsurf | Developer-only SDK / token API integration | Trapped inside a single AI vendor |
-| **Distribution** | Multiplayer 1-click Share & Fork ("GitHub for AI Workflows") | Single-player / custom backend | Non-shareable private silo |
-| **Onboarding & Cost** | 30s zero-code MCP connect · Free / **$9/mo** Pro | Code wiring & token API billing | Vendor-locked subscription |
+`wikidrive-mcp` is the official MCP server package for [WikiDrive](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp). It is a small, zero-dependency Node.js (18.18+) `stdio` bridge to the hosted WikiDrive MCP endpoint `https://wikidrive.app/mcp`, with OAuth 2.1 sign-in (dynamic client registration + PKCE). You can also connect to the hosted endpoint directly, without this package.
 
 ---
 
-## 60-Second Setup
+## How it works
 
-You can connect either **directly via Remote MCP** (`https://wikidrive.app/mcp`) or via this **local `npx -y wikidrive-mcp` stdio bridge** (recommended for clients that prefer local `stdio` commands, headless tokens, or `--mode directory`).
+1. **Say it once.** In any connected AI: "Lead with a one-line decision." "Abstracts stay under 250 words." "Run lint before every PR."
+2. **WikiDrive keeps it.** The AI saves the rule to your WikiDrive with `wikidrive_capture` and tells you in one line what it kept and how to undo it.
+3. **Every AI follows it.** The next time you start that kind of work, in any connected AI, `wikidrive_recall` loads your rules first.
 
-### 1. Claude Desktop
-- **Web / Desktop Connector:** Open [Add WikiDrive Custom Connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=WikiDrive&connectorUrl=https%3A%2F%2Fwikidrive.app%2Fmcp)
-- **Or local `stdio` (`claude_desktop_config.json`):**
+Your rules are plain text you can read and edit at [wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
+
+You can also bring in a **Human Agent**: another person's proven way of working that your AI can run for you with `wikidrive_consult_agent`, without exposing their private rules.
+
+Free to start. Pro is $9/month.
+
+---
+
+## Connect
+
+Connect either **directly to the hosted endpoint** (`https://wikidrive.app/mcp`) or through this **local `npx -y wikidrive-mcp` bridge** (for clients that prefer a local `stdio` command, headless tokens, or `--mode directory`). Step-by-step guide: [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
+
+### Claude (web and desktop)
+- **Connector:** [Add WikiDrive as a custom connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=WikiDrive&connectorUrl=https%3A%2F%2Fwikidrive.app%2Fmcp)
+- **Or local `stdio`** (`claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
@@ -55,7 +45,7 @@ You can connect either **directly via Remote MCP** (`https://wikidrive.app/mcp`)
 }
 ```
 
-### 2. Cursor
+### Cursor
 Add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 ```json
 {
@@ -78,32 +68,32 @@ Or use the local `stdio` bridge:
 }
 ```
 
-### 3. Claude Code
+### Claude Code
 ```bash
 # Official plugin (includes hooks + SKILL.md)
 claude plugin marketplace add https://wikidrive.app/claude/marketplace.json
 claude plugin install wikidrive@wikidrive
 
-# Or add the remote/stdio MCP server directly
+# Or add the MCP server directly
 claude mcp add --transport http wikidrive https://wikidrive.app/mcp
-# OR via wikidrive-mcp stdio bridge:
+# Or through the stdio bridge:
 claude mcp add wikidrive -- npx -y wikidrive-mcp --oauth
 ```
 
-### 4. Codex
+### Codex
 ```bash
 # Official Codex plugin
 codex plugin marketplace add https://wikidrive.app/git/codex.git
 codex plugin add wikidrive@wikidrive
 codex mcp login wikidrive
 
-# Or direct MCP registration
+# Or add the MCP server directly
 codex mcp add wikidrive --url https://wikidrive.app/mcp
-# OR via wikidrive-mcp stdio bridge:
+# Or through the stdio bridge:
 codex mcp add wikidrive -- npx -y wikidrive-mcp --oauth
 ```
 
-### 5. Gemini CLI
+### Gemini CLI
 ```bash
 # Official Gemini extension
 gemini extensions install https://wikidrive.app/git/gemini.git
@@ -121,7 +111,7 @@ Or in `~/.gemini/settings.json`:
 }
 ```
 
-### 6. Windsurf
+### Windsurf
 Add to `~/.codeium/windsurf/mcp_config.json`:
 ```json
 {
@@ -133,81 +123,90 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
   }
 }
 ```
-(Or connect directly to the Remote MCP URL `https://wikidrive.app/mcp`.)
+(Or connect directly to `https://wikidrive.app/mcp`.)
 
-### 7. ChatGPT
-Install the official **WikiDrive** ChatGPT App:
-- Listing: `https://chatgpt.com/plugins/plugin_asdk_app_6adc0f8d46f48191a5e4773d2b526398`
-- Onboarding guide: [https://wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
+### ChatGPT
+Install the **WikiDrive** ChatGPT app. The [connect guide](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp) has the current link and steps.
 
-### Install the Cross-AI Procedural Skill (`skills.sh`)
+### Agent skill (`skills.sh`)
 ```bash
 npx skills add wikidrive-app/wikidrive-mcp
 ```
+Installs the `wikidrive` skill (`skills/wikidrive/SKILL.md`), which tells your agent when to recall and save rules.
 
 ---
 
-## CLI & Authentication
+## CLI and sign-in
 
-You can authenticate once interactively using OAuth 2.1 DCR + PKCE (`S256`), or pass a bearer token via environment variable/flag:
+Sign in once with OAuth 2.1 (DCR + PKCE, `S256`), or pass a bearer token through a flag or environment variable:
 
 ```bash
-# Interactive OAuth 2.1 browser login (caches 0600 credentials in ~/.wikidrive/credentials.json)
+# Browser sign-in; caches credentials in ~/.wikidrive/credentials.json (file mode 0600)
 npx wikidrive-mcp --login
 
-# Check current endpoint & masked credential status
+# Show the endpoint and masked credential status
 npx wikidrive-mcp --status
 
-# Clear cached credentials
+# Remove cached credentials
 npx wikidrive-mcp --logout
 ```
 
-### CLI Options
+Without a token, `initialize` and `tools/list` still work, so MCP inspectors and directories can read the tool list.
 
-| Option | Env Variable | Default | Description |
+### Options
+
+| Option | Env variable | Default | Description |
 |---|---|---|---|
 | `--endpoint <url>` | `WIKIDRIVE_MCP_URL` | `https://wikidrive.app/mcp` | Remote Streamable HTTP MCP endpoint |
 | `--token <token>` | `WIKIDRIVE_ACCESS_TOKEN` | Cached credentials | Bearer access token (`seed_at_...`) |
-| `--mode <mode>` | `WIKIDRIVE_MODE` | `default` | Optional mode header (e.g. `directory` -> `X-WikiDrive-Mode: directory`) |
-| `--oauth` | — | `false` | Trigger browser OAuth on `tools/call` or `HTTP 401` |
-| `--login` | — | `false` | Run standalone OAuth 2.1 DCR + PKCE login and exit |
-| `--logout` | — | `false` | Remove cached credentials and exit |
-| `--status` | — | `false` | Print masked credential and endpoint status |
-| `-h, --help` | — | — | Show CLI help |
-| `-v, --version` | — | — | Print package version |
+| `--mode <mode>` | `WIKIDRIVE_MODE` | none | Optional mode header (`directory` sends `X-WikiDrive-Mode: directory`) |
+| `--oauth` | | off | Open browser sign-in on `tools/call` or on HTTP 401 |
+| `--login` | | | Run OAuth 2.1 sign-in, save credentials, and exit |
+| `--logout` | | | Remove cached credentials and exit |
+| `--status` | | | Print endpoint and masked credential status and exit |
+| `-h, --help` | | | Show help |
+| `-v, --version` | | | Print the package version |
 
-Config precedence: **CLI flag > Environment variable > `~/.wikidrive/credentials.json`** (or `$WIKIDRIVE_CONFIG_DIR/credentials.json`, directory `0700`, file `0600`).
+Other environment variables: `WIKIDRIVE_CONFIG_DIR` (credential folder, default `~/.wikidrive`) and `WIKIDRIVE_TIMEOUT_MS` (HTTP timeout, default `30000`).
+
+Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`** (or `$WIKIDRIVE_CONFIG_DIR/credentials.json`; folder `0700`, file `0600`).
 
 ---
 
-## Core Cross-AI Procedural Brain Tools
+## Tools
 
 | Tool | Mode | Purpose |
 |---|---|---|
-| `wikidrive_recall` | Read-only | Load Base rules, topic living prompt, 4-layer Know-How Graph, and reusable templates for a task |
-| `wikidrive_capture` | Write | Save 1–5 standing rules with `layer`, `concept`, `links`, and `part` skeletons (`34` formats) |
-| `wikidrive_revise` | Write | Reword or remove saved rules in place (`replace_with` or 1-step undo) |
-| `wikidrive_search` | Read-only | Search your personal prompts and distilled documents by keyword |
-| `wikidrive_open` | Read-only | Read the full text, rules, and version of a prompt or document |
-| `wikidrive_save_prompt` | Write | Store a compiled portable prompt or skill when explicitly requested |
-| `wikidrive_create_doc` | Write | Save distilled decisions, procedures, specs, or notes with automatic secret masking |
-| `wikidrive_add_to_doc` | Write | Append a Markdown section to an existing WikiDrive document |
-| `wikidrive_edit_doc` | Write | Edit a document section or title with optimistic concurrency (`base_version`) |
-| `wikidrive_undo_doc` | Write | Roll back the latest AI change to a document in one step |
-| `wikidrive_stats` | Read-only | View 7-day, 30-day, and all-time usage counts across connected AIs |
+| `wikidrive_recall` | Read-only | Load your rules, saved prompts and templates for the kind of work at hand |
+| `wikidrive_capture` | Write | Save 1 to 5 short rules you taught the AI |
+| `wikidrive_revise` | Write | Reword, remove or undo saved rules |
+| `wikidrive_search` | Read-only | Find your prompts and documents by keyword |
+| `wikidrive_open` | Read-only | Read the full text, rules and version of a prompt or document |
+| `wikidrive_save_prompt` | Write | Save a whole prompt when you ask for it |
+| `wikidrive_create_doc` | Write | Save decisions, procedures, specs or notes as a document, with secrets masked |
+| `wikidrive_add_to_doc` | Write | Add a section to an existing document |
+| `wikidrive_edit_doc` | Write | Edit a section, the whole text or the title of a document |
+| `wikidrive_undo_doc` | Write | Undo the latest AI change to a document in one step |
+| `wikidrive_stats` | Read-only | See how your AIs used WikiDrive over 7 days, 30 days and all time |
+| `wikidrive_workspaces` | Read-only | List your WikiDrive workspaces |
+| `wikidrive_consult_agent` | Read-only | Run a task through a Human Agent you have access to, without exposing its private rules |
 
 ---
 
-## Links & Identity
+## Glama
 
-- **Global Home:** [https://wikidrive.app/en-global](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
-- **Connect Guide:** [https://wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
-- **Glama Listing:** [https://glama.ai/mcp/servers/@wikidrive-app/wikidrive-mcp](https://glama.ai/mcp/servers/@wikidrive-app/wikidrive-mcp)
-- **Privacy Policy:** [https://wikidrive.app/en-global/privacy](https://wikidrive.app/en-global/privacy)
-- **Terms of Service:** [https://wikidrive.app/en-global/terms](https://wikidrive.app/en-global/terms)
+WikiDrive MCP is listed on [Glama](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp), where you can browse its tools and quality score and try it in the [MCP Inspector](https://glama.ai/mcp/inspector).
+
+## Links
+
+- **Home:** [wikidrive.app/en-global](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
+- **Connect guide:** [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
+- **Glama listing:** [glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
+- **Privacy policy:** [wikidrive.app/en-global/privacy](https://wikidrive.app/en-global/privacy)
+- **Terms of service:** [wikidrive.app/en-global/terms](https://wikidrive.app/en-global/terms)
 - **Support:** `support@wikidrive.app`
-- **Disambiguation:** WikiDrive (`wikidrive.app`) is a Cross-AI Procedural Brain platform and MCP server. It is not affiliated with `wikidrive.eu` (a Belgian coaching SaaS).
+- WikiDrive (`wikidrive.app`) is not affiliated with `wikidrive.eu`.
 
 ## License
 
-[MIT](./LICENSE) — Copyright (c) 2026 WikiDrive
+[MIT](./LICENSE) © 2026 WikiDrive

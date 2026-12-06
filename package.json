@@ -1,7 +1,8 @@
 {
   "name": "wikidrive-mcp",
   "version": "1.0.0",
-  "description": "The Portable Procedural Layer for Every AI — AI changes. Your way stays. Zero-dependency MCP bridge syncing your 4-layer Know-How Graph and 34 lossless templates across ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf.",
+  "mcpName": "io.github.wikidrive-app/wikidrive-mcp",
+  "description": "Stop repeating yourself to AI. Official WikiDrive MCP server: save how you work once, and ChatGPT, Claude, Cursor, Codex and Gemini CLI follow it.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -17,7 +18,6 @@
     "skills/",
     "README.md",
     "LICENSE",
-    "smithery.yaml",
     "glama.json",
     "Dockerfile"
   ],
@@ -27,15 +27,15 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "wikidrive",
     "ai-memory",
-    "procedural-memory",
-    "know-how-graph",
-    "cross-ai",
+    "prompts",
+    "agent-skills",
     "claude",
-    "cursor",
     "chatgpt",
+    "cursor",
     "codex",
     "gemini"
   ],
