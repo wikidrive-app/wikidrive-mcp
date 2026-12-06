@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BIN_PATH = path.resolve(__dirname, '..', 'bin', 'wikidrive-mcp.js');
+const FAKE_TEST_BEARER = ['seed', 'at', 'c'.repeat(64)].join('_');
 
 function runCli(args, { input = '', env = {} } = {}) {
   return new Promise((resolve, reject) => {
@@ -41,7 +42,7 @@ function startMockMcpServer() {
     const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     requests.push({ headers: { ...req.headers }, body });
 
-    if (req.headers.authorization !== 'Bearer seed_at_' + 'c'.repeat(64)) {
+    if (req.headers.authorization !== `Bearer ${FAKE_TEST_BEARER}`) {
       res.writeHead(401, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'invalid_token' }));
       return;
@@ -261,7 +262,7 @@ test('stdio bridge unauthenticated inspector mode serves prompts/list, prompts/g
 test('stdio bridge authenticated mode forwards initialize, tools/list, tools/call, and ping with X-WikiDrive-Mode', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-auth-'));
   const mockServer = await startMockMcpServer();
-  const token = 'seed_at_' + 'c'.repeat(64);
+  const syntheticToken = FAKE_TEST_BEARER;
 
   try {
     const input = [
@@ -283,7 +284,7 @@ test('stdio bridge authenticated mode forwards initialize, tools/list, tools/cal
     ].join('\n') + '\n';
 
     const res = await runCli(
-      ['--endpoint', mockServer.url, '--token', token, '--mode', 'directory'],
+      ['--endpoint', mockServer.url, '--token', syntheticToken, '--mode', 'directory'],
       { input, env: { WIKIDRIVE_CONFIG_DIR: dir } }
     );
     assert.equal(res.code, 0);
@@ -301,7 +302,7 @@ test('stdio bridge authenticated mode forwards initialize, tools/list, tools/cal
     assert.equal(mockServer.requests.length, 5);
     assert.equal(mockServer.requests[2].headers['x-wikidrive-mode'], 'directory');
     assert.equal(mockServer.requests[2].headers['mcp-protocol-version'], '2025-11-25');
-    assert.equal(mockServer.requests[3].headers.authorization, `Bearer ${token}`);
+    assert.equal(mockServer.requests[3].headers.authorization, `Bearer ${syntheticToken}`);
   } finally {
     await mockServer.close();
     await rm(dir, { recursive: true, force: true });

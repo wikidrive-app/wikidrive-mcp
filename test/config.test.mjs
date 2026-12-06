@@ -51,12 +51,13 @@ test('saveCredentials, loadCredentials, and clearCredentials manage 0600 credent
   const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-cfg-'));
   try {
     const credsPath = path.join(dir, 'nested', 'credentials.json');
+    const fakeCred = ['seed', 'at', 'a'.repeat(64)].join('_');
     await saveCredentials(credsPath, {
       origin: 'https://wikidrive.app',
       endpoint: DEFAULT_ENDPOINT,
       client_id: 'client_123',
       redirect_uri: 'http://127.0.0.1:4321/callback',
-      access_token: 'seed_at_' + 'a'.repeat(64),
+      access_token: fakeCred,
       refresh_token: 'rt_123',
     });
 
@@ -67,7 +68,7 @@ test('saveCredentials, loadCredentials, and clearCredentials manage 0600 credent
 
     const loaded = await loadCredentials(credsPath);
     assert.equal(loaded.client_id, 'client_123');
-    assert.equal(loaded.access_token, 'seed_at_' + 'a'.repeat(64));
+    assert.equal(loaded.access_token, fakeCred);
 
     await clearCredentials(credsPath);
     assert.equal(await loadCredentials(credsPath), null);

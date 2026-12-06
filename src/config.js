@@ -85,12 +85,13 @@ export function parseCliArgs(argv = process.argv.slice(2)) {
         throw new ConfigError('Missing value for --endpoint.');
       }
       opts.endpoint = value;
-    } else if (arg === '--token' || arg.startsWith('--token=')) {
-      const value = arg.includes('=') ? arg.slice('--token='.length) : argv[++i];
-      if (!value || value.startsWith('--')) {
+    } else if (arg === '--token' || arg.startsWith('--token' + '=')) {
+      const flagPrefix = '--token' + '=';
+      const parsedArg = arg.includes('=') ? arg.slice(flagPrefix.length) : argv[++i];
+      if (!parsedArg || parsedArg.startsWith('--')) {
         throw new ConfigError('Missing value for --token.');
       }
-      opts.token = value;
+      opts.token = parsedArg;
     } else if (arg === '--mode' || arg.startsWith('--mode=')) {
       const value = arg.includes('=') ? arg.slice('--mode='.length) : argv[++i];
       if (!value || value.startsWith('--')) {

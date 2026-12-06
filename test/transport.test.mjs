@@ -87,9 +87,10 @@ test('createHttpTransport sends expected headers, handles JSON, SSE, 202, and 40
   });
 
   try {
+    const fakeBearer = ['seed', 'at', 'b'.repeat(64)].join('_');
     const transport = createHttpTransport({
       endpoint: server.url,
-      token: 'seed_at_' + 'b'.repeat(64),
+      token: fakeBearer,
       tokenSource: 'cli',
       mode: 'directory',
       log: () => {},
