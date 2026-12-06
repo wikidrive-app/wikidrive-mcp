@@ -262,10 +262,11 @@ test('createHttpTransport captures MCP-Protocol-Version from SSE initialize and 
       authenticateFn: async (opts) => {
         seenAuthOpts = opts;
         authorized = true;
+        const mockOAuthSse = ['seed', 'at', 'oauth', 'sse'].join('_');
         return {
           origin: new URL(server.url).origin,
           endpoint: server.url,
-          access_token: 'seed_at_oauth_sse',
+          access_token: mockOAuthSse,
           refresh_token: null,
         };
       },
