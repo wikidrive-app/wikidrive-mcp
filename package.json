@@ -1,6 +1,6 @@
 {
   "name": "wikidrive-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mcpName": "io.github.wikidrive-app/wikidrive-mcp",
   "description": "Stop repeating yourself to AI. Official WikiDrive MCP server: save how you work once, and ChatGPT, Claude, Cursor, Codex and Gemini CLI follow it.",
   "license": "MIT",

@@ -1,10 +1,14 @@
 import readline from 'node:readline';
 import { authenticate } from './auth.js';
 import {
+  getStaticPromptResult,
   getStaticTools,
   INSPECTOR_INSTRUCTIONS,
   negotiateProtocolVersion,
+  readStaticResource,
   SERVER_INFO,
+  STATIC_PROMPTS,
+  STATIC_RESOURCES,
 } from './contract.js';
 import { createHttpTransport, UnauthorizedError } from './transport.js';
 
@@ -108,7 +112,7 @@ export function createBridge({
         writeMessage(
           rpcResult(msg.id, {
             protocolVersion,
-            capabilities: { tools: {}, resources: {} },
+            capabilities: { tools: {}, prompts: {}, resources: {} },
             serverInfo: SERVER_INFO,
             instructions: INSPECTOR_INSTRUCTIONS,
           })
@@ -139,13 +143,33 @@ export function createBridge({
       return;
     }
 
+    if (msg.method === 'prompts/list') {
+      writeMessage(rpcResult(msg.id, { prompts: STATIC_PROMPTS }));
+      return;
+    }
+
+    if (msg.method === 'prompts/get') {
+      const promptResult = getStaticPromptResult(msg.params?.name, msg.params?.arguments);
+      if (!promptResult) {
+        writeMessage(rpcError(msg.id, -32602, `Unknown prompt: ${msg.params?.name || ''}`));
+        return;
+      }
+      writeMessage(rpcResult(msg.id, promptResult));
+      return;
+    }
+
     if (msg.method === 'resources/list') {
-      writeMessage(rpcResult(msg.id, { resources: [] }));
+      writeMessage(rpcResult(msg.id, { resources: STATIC_RESOURCES }));
       return;
     }
 
     if (msg.method === 'resources/read') {
-      writeMessage(rpcError(msg.id, -32602, 'Resource unavailable in unauthenticated inspector mode.'));
+      const resource = readStaticResource(msg.params?.uri);
+      if (!resource) {
+        writeMessage(rpcError(msg.id, -32602, 'Resource unavailable in unauthenticated inspector mode.'));
+        return;
+      }
+      writeMessage(rpcResult(msg.id, { contents: [resource] }));
       return;
     }
 

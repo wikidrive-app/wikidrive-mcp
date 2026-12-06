@@ -202,10 +202,57 @@ test('stdio bridge unauthenticated inspector mode serves initialize, tools/list,
     assert.equal(lines[2].result.tools.length, 13);
     assert.equal(lines[2].result.tools[0].name, 'wikidrive_recall');
     assert.equal(lines[2].result.tools[0].annotations.title, 'Load my WikiDrive prompt');
-    assert.deepEqual(lines[3].result, { resources: [] });
+    assert.equal(lines[3].result.resources.length, 2);
+    assert.equal(lines[3].result.resources[0].uri, 'wikidrive://guide/quickstart');
     assert.equal(lines[4].id, 5);
     assert.equal(lines[4].result.isError, true);
     assert.match(lines[4].result.content[0].text, /--login/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('stdio bridge unauthenticated inspector mode serves prompts/list, prompts/get, resources/read, and 2024-11-05 handshake', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-prompts-'));
+  try {
+    const input = [
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'scanner', version: '1.0' } },
+      }),
+      JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'prompts/list' }),
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'prompts/get',
+        params: { name: 'recall_rules', arguments: { topic: 'reports' } },
+      }),
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 4,
+        method: 'resources/read',
+        params: { uri: 'wikidrive://guide/skill' },
+      }),
+    ].join('\n') + '\n';
+
+    const res = await runCli([], {
+      input,
+      env: { WIKIDRIVE_CONFIG_DIR: dir, WIKIDRIVE_ACCESS_TOKEN: '' },
+    });
+    assert.equal(res.code, 0);
+    assert.equal(res.stderr.trim(), '');
+
+    const lines = res.stdout.trim().split(/\r?\n/).map((l) => JSON.parse(l));
+    assert.equal(lines.length, 4);
+    assert.equal(lines[0].result.protocolVersion, '2024-11-05');
+    assert.ok(lines[0].result.capabilities.prompts);
+    assert.equal(lines[1].result.prompts.length, 2);
+    assert.equal(lines[1].result.prompts[0].name, 'recall_rules');
+    assert.match(lines[2].result.messages[0].content.text, /wikidrive_recall/);
+    assert.equal(lines[3].result.contents[0].uri, 'wikidrive://guide/skill');
+    assert.match(lines[3].result.contents[0].text, /wikidrive/i);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
