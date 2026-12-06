@@ -1113,7 +1113,7 @@
      "minLength": 3,
      "maxLength": 20,
      "pattern": "^[a-z0-9_]{3,20}$",
-     "description": "Handle of the Human Agent (e.g. \"jane-doe\")."
+     "description": "Handle of the Human Agent (e.g. \"jane_doe\")."
     },
     "product_id": {
      "type": "string",

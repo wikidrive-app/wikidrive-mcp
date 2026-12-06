@@ -5,6 +5,18 @@
   "description": "Stop repeating yourself to AI. Save how you work once, and every AI you connect follows it.",
   "version": "1.0.0",
   "websiteUrl": "https://wikidrive.app/en-global",
+  "icons": [
+    {
+      "src": "https://wikidrive.app/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    },
+    {
+      "src": "https://wikidrive.app/favicon-96.png",
+      "mimeType": "image/png",
+      "sizes": ["96x96"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/wikidrive-app/wikidrive-mcp",
     "source": "github"
