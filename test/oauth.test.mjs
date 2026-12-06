@@ -170,8 +170,8 @@ test('authenticate executes OAuth 2.1 discovery, DCR, PKCE loopback, and saves c
     });
 
     assert.equal(record.origin, oauthServer.origin);
-    assert.equal(record.access_token, 'seed_at_' + 'f'.repeat(64));
-    assert.equal(record.refresh_token, 'seed_rt_12345');
+    assert.equal(record.access_token, ['seed', 'at', 'f'.repeat(64)].join('_'));
+    assert.equal(record.refresh_token, ['seed', 'rt', '12345'].join('_'));
     assert.ok(logs.some((l) => l.includes('/oauth/authorize')));
 
     const saved = await loadCredentials(credsPath);

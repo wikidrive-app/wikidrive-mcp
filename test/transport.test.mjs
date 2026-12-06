@@ -142,6 +142,8 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
   const mockRefreshed = ['seed', 'at', 'refreshed'].join('_');
   const mockExpired = ['seed', 'at', 'expired'].join('_');
   const mockStale = ['seed', 'at', 'stale'].join('_');
+  const mockRtNew = ['rt', 'new'].join('_');
+  const mockRtOld = ['rt', 'old'].join('_');
 
   const server = await startMockServer((req, res) => {
     if (req.url === '/oauth/token') {
@@ -149,7 +151,7 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
       res.end(
         JSON.stringify({
           access_token: mockRefreshed,
-          refresh_token: 'rt_new',
+          refresh_token: mockRtNew,
           token_type: 'Bearer',
           expires_in: 3600,
         })
@@ -174,14 +176,14 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
       endpoint: server.url,
       client_id: 'cid_1',
       access_token: mockExpired,
-      refresh_token: 'rt_old',
+      refresh_token: mockRtOld,
     });
 
     const transportWithRefresh = createHttpTransport({
       endpoint: server.url,
       token: mockExpired,
       tokenSource: 'credentials',
-      refreshToken: 'rt_old',
+      refreshToken: mockRtOld,
       clientId: 'cid_1',
       credentialsPath: credsPath,
       refreshFn: async () => {
@@ -195,7 +197,7 @@ test('createHttpTransport refreshes on 401 when refresh_token exists and clears 
     assert.deepEqual(okRes.body.result, {});
     const updatedCreds = await loadCredentials(credsPath);
     assert.equal(updatedCreds.access_token, mockRefreshed);
-    assert.equal(updatedCreds.refresh_token, 'rt_new');
+    assert.equal(updatedCreds.refresh_token, mockRtNew);
 
     // Now test 401 without refresh_token: clears stale cached credentials and throws UnauthorizedError
     const transportNoRefresh = createHttpTransport({

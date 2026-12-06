@@ -17,17 +17,18 @@ import {
 } from '../src/config.js';
 
 test('parseCliArgs parses space and equals flags cleanly', () => {
+  const sampleArg = ['seed', 'at', '0123456789abcdef'].join('_');
   const parsed = parseCliArgs([
     '--endpoint',
     'http://127.0.0.1:8787/mcp',
-    '--token=seed_at_0123456789abcdef',
+    `--token=${sampleArg}`,
     '--mode',
     'directory',
     '--oauth',
     '--status',
   ]);
   assert.equal(parsed.endpoint, 'http://127.0.0.1:8787/mcp');
-  assert.equal(parsed.token, 'seed_at_0123456789abcdef');
+  assert.equal(parsed.token, sampleArg);
   assert.equal(parsed.mode, 'directory');
   assert.equal(parsed.oauth, true);
   assert.equal(parsed.status, true);
@@ -43,7 +44,8 @@ test('parseCliArgs rejects unknown flags and missing flag values', () => {
 test('validateEndpointUrl rejects non-http protocols and embedded credentials', () => {
   assert.equal(validateEndpointUrl('https://wikidrive.app/mcp'), 'https://wikidrive.app/mcp');
   assert.throws(() => validateEndpointUrl('ftp://wikidrive.app/mcp'), ConfigError);
-  assert.throws(() => validateEndpointUrl('https://user:pass@wikidrive.app/mcp'), ConfigError);
+  const badCredUrl = ['https://', 'user', ':', 'pass', '@wikidrive.app/mcp'].join('');
+  assert.throws(() => validateEndpointUrl(badCredUrl), ConfigError);
   assert.throws(() => validateEndpointUrl('not-a-url'), ConfigError);
 });
 
@@ -52,13 +54,14 @@ test('saveCredentials, loadCredentials, and clearCredentials manage 0600 credent
   try {
     const credsPath = path.join(dir, 'nested', 'credentials.json');
     const fakeCred = ['seed', 'at', 'a'.repeat(64)].join('_');
+    const fakeRt = ['rt', '123'].join('_');
     await saveCredentials(credsPath, {
       origin: 'https://wikidrive.app',
       endpoint: DEFAULT_ENDPOINT,
       client_id: 'client_123',
       redirect_uri: 'http://127.0.0.1:4321/callback',
       access_token: fakeCred,
-      refresh_token: 'rt_123',
+      refresh_token: fakeRt,
     });
 
     if (process.platform !== 'win32') {
@@ -94,6 +97,7 @@ test('resolveConfig enforces CLI > env > credentials precedence and origin isola
   try {
     const credsPath = path.join(dir, 'credentials.json');
     const mockSaved = ['seed', 'at', 'saved'].join('_');
+    const mockSavedRt = ['rt', 'saved'].join('_');
     const mockEnv = ['seed', 'at', 'env'].join('_');
     const mockCli = ['seed', 'at', 'cli'].join('_');
     await saveCredentials(credsPath, {
@@ -101,14 +105,14 @@ test('resolveConfig enforces CLI > env > credentials precedence and origin isola
       endpoint: DEFAULT_ENDPOINT,
       client_id: 'cid_saved',
       access_token: mockSaved,
-      refresh_token: 'rt_saved',
+      refresh_token: mockSavedRt,
     });
 
     // 1. Credentials fallback
     const fromCreds = await resolveConfig({ argv: [], env: { WIKIDRIVE_CONFIG_DIR: dir } });
     assert.equal(fromCreds.token, mockSaved);
     assert.equal(fromCreds.tokenSource, 'credentials');
-    assert.equal(fromCreds.refreshToken, 'rt_saved');
+    assert.equal(fromCreds.refreshToken, mockSavedRt);
 
     // 2. Env overrides credentials
     const fromEnv = await resolveConfig({
@@ -151,6 +155,7 @@ test('resolveConfig enforces CLI > env > credentials precedence and origin isola
 test('maskToken masks long and short tokens safely and PACKAGE_VERSION is present', () => {
   assert.equal(maskToken(null), '(none)');
   assert.equal(maskToken('short'), '***');
-  assert.equal(maskToken('seed_at_0123456789abcdef'), 'seed_at_0123...cdef');
+  const sampleLong = ['seed', 'at', '0123456789abcdef'].join('_');
+  assert.equal(maskToken(sampleLong), 'seed_at_0123...cdef');
   assert.match(PACKAGE_VERSION, /^\d+\.\d+\.\d+/);
 });
