@@ -10,6 +10,8 @@
 [![wikidrive-app/wikidrive-mcp MCP server](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp/badges/score.svg)](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
 [![MCP Badge](https://lobehub.com/badge/mcp/wikidrive-app-wikidrive-mcp)](https://lobehub.com/mcp/wikidrive-app-wikidrive-mcp)
 
+![WikiDrive — One memory for every AI](./assets/demo.gif)
+
 `wikidrive-mcp` is the official MCP server package for [WikiDrive](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp). It is a small, zero-dependency Node.js (18.18+) `stdio` bridge to the hosted WikiDrive MCP endpoint `https://wikidrive.app/mcp`, with OAuth 2.1 sign-in (dynamic client registration + PKCE). You can also connect to the hosted endpoint directly, without this package.
 
 ---
@@ -20,17 +22,17 @@
 2. **WikiDrive keeps it.** The AI saves the rule to your WikiDrive with `wikidrive_capture` and tells you in one line what it kept and how to undo it.
 3. **Every AI follows it.** The next time you start that kind of work, in any connected AI, `wikidrive_recall` loads your rules first.
 
-Your rules are plain text you can read and edit at [wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
+Your rules are plain text you can read and edit in **My Drive** at [wikidrive.app/en-global/studio](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
 
 You can also bring in a **Human Agent**: another person's proven way of working that your AI can run for you with `wikidrive_consult_agent`, without exposing their private rules.
 
-Free to start. Pro is $9/month.
+Free to start (up to 2 hired Human Agents and unlimited rules & documents within 100 MB storage; paid tiers via waitlist at [wikidrive.app/en-global/plans](https://wikidrive.app/en-global/plans?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)).
 
 ---
 
 ## Connect
 
-Connect either **directly to the hosted endpoint** (`https://wikidrive.app/mcp`) or through this **local `npx -y wikidrive-mcp` bridge** (for clients that prefer a local `stdio` command, headless tokens, or `--mode directory`). Step-by-step guide: [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
+Connect either **directly to the hosted Streamable HTTP endpoint** (`https://wikidrive.app/mcp`, supporting `Mcp-Session-Id` sessions, `ToolAnnotations`, and `icons`) or through this **local `npx -y wikidrive-mcp` bridge** (for clients that prefer a local `stdio` command, headless tokens, or `--mode directory`). Step-by-step guide: [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
 
 ### Claude (web and desktop)
 - **Connector:** [Add WikiDrive as a custom connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=WikiDrive&connectorUrl=https%3A%2F%2Fwikidrive.app%2Fmcp)
@@ -183,13 +185,13 @@ Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`*
 | `wikidrive_revise` | Write | Reword, remove or undo saved rules |
 | `wikidrive_search` | Read-only | Find your prompts and documents by keyword |
 | `wikidrive_open` | Read-only | Read the full text, rules and version of a prompt or document |
-| `wikidrive_save_prompt` | Write | Save a whole prompt when you ask for it |
-| `wikidrive_create_doc` | Write | Save decisions, procedures, specs or notes as a document, with secrets masked |
+| `wikidrive_save_prompt` | Write | Save a whole prompt when you ask for it (storage-capacity governed) |
+| `wikidrive_create_doc` | Write | Save decisions, procedures, specs or notes as a document, with secrets masked (no per-document character limit) |
 | `wikidrive_add_to_doc` | Write | Add a section to an existing document |
 | `wikidrive_edit_doc` | Write | Edit a section, the whole text or the title of a document |
 | `wikidrive_undo_doc` | Write | Undo the latest AI change to a document in one step |
 | `wikidrive_stats` | Read-only | See how your AIs used WikiDrive over 7 days, 30 days and all time |
-| `wikidrive_workspaces` | Read-only | List your WikiDrive workspaces |
+| `wikidrive_workspaces` | Read-only | List your WikiDrive workspaces (My Drive and invited workspaces) |
 | `wikidrive_consult_agent` | Read-only | Run a task through a Human Agent you have access to, without exposing its private rules |
 
 ---
