@@ -1,6 +1,6 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-**Shareable Cloud LLM Wiki.** Tell ChatGPT, Claude, Cursor (plus Claude Code, Codex, Gemini CLI, and Windsurf) how you work once. WikiDrive keeps your personal Wiki documents, working rules, and reusable templates in the cloud, lets you share any doc via a live link with zero install, and lets you optionally publish protected Human Agents.
+**Shareable Cloud LLM Wiki.** Tell ChatGPT, Claude, Cursor (plus Claude Code, Codex, Gemini CLI, and Windsurf) how you work once. WikiDrive keeps your personal Wiki documents, working rules, and reusable templates in the cloud with simple drive-style sharing: keep docs private by default, share privately by email invite or live `/w/...` link with zero install, or share publicly so anyone can plug your workflow into their AI.
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
@@ -20,11 +20,11 @@
 
 1. **Connect once.** Link WikiDrive across **ChatGPT, Claude, and Cursor** (plus Claude Code, Codex, Gemini CLI, and Windsurf).
 2. **Save to your Cloud LLM Wiki.** Save working rules (`wikidrive_capture`) and distilled Wiki documents (`wikidrive_create_doc`) in plain text. Every connected AI recalls them first with `wikidrive_recall`.
-3. **Share by link.** Share any personal Wiki doc via an unlisted live `/w/...` link (zero install, save to your AI), or publish your specialized workflow as a **Human Agent** that others can consult via `wikidrive_consult_agent` without exposing your private rules.
+3. **Share like a cloud drive (Private · Link · Public).** Keep your docs private by default, share any personal Wiki doc via an unlisted live `/w/...` link (zero install, save to your AI) or private email invite, or share a workflow publicly on Explore so anyone can plug it into their AI.
 
 Your docs and rules are plain text you can inspect and edit in **My Drive** at [wikidrive.app/en-global/studio](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
 
-**Plans:** Free to start with **5 personal Cloud LLM Wiki docs** (plus 1 starter doc), **3 connected AI apps** (e.g., ChatGPT, Claude, Cursor), up to 2 hired Human Agents, and 100 MB storage. **Pro (`$9/mo`)** unlocks **Unlimited** personal docs and AI apps (join the waitlist at [wikidrive.app/en-global/plans](https://wikidrive.app/en-global/plans?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)).
+**Plans:** Free to start with **5 personal Cloud LLM Wiki docs** (plus 1 starter doc), **3 connected AI apps** (e.g., ChatGPT, Claude, Cursor), up to 2 shared Human Agents, and 100 MB storage. **Pro (`$9/mo`)** unlocks **Unlimited** personal docs and AI apps (join the waitlist at [wikidrive.app/en-global/plans](https://wikidrive.app/en-global/plans?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)).
 
 ---
 
@@ -190,7 +190,7 @@ Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`*
 | `wikidrive_undo_doc` | Write | Undo the latest AI change to a document in one step |
 | `wikidrive_stats` | Read-only | See how your AIs used WikiDrive over 7 days, 30 days and all time |
 | `wikidrive_workspaces` | Read-only | List your WikiDrive workspaces (My Drive and invited workspaces) |
-| `wikidrive_consult_agent` | Read-only | Run a task through a Human Agent you have access to, without exposing its private rules |
+| `wikidrive_consult_agent` | Read-only | Run a task through a shared Human Agent you have access to, without exposing its private rules |
 
 ### MCP Prompts & Resources
 - **Prompts (`prompts/list`, `prompts/get`):** `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent` (with `completion/complete` for live topics and Know-How Graph layers)

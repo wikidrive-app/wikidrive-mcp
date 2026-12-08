@@ -2,7 +2,7 @@
   "name": "wikidrive-mcp",
   "version": "1.1.0",
   "mcpName": "io.github.wikidrive-app/wikidrive-mcp",
-  "description": "Shareable Cloud LLM Wiki. Official WikiDrive MCP server for ChatGPT, Claude, Cursor, Codex & Gemini CLI — connect, save, and share by link (Free: 5 docs / 3 AIs; Pro $9/mo Unlimited).",
+  "description": "Shareable Cloud LLM Wiki. Official WikiDrive MCP server for ChatGPT, Claude, Cursor, Codex & Gemini CLI — private, link & public sharing (Free: 5 docs / 3 AIs; Pro $9/mo Unlimited).",
   "license": "MIT",
   "type": "module",
   "engines": {
