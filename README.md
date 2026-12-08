@@ -1,6 +1,6 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-**Shareable Cloud LLM Wiki.** Tell ChatGPT, Claude, Cursor (plus Claude Code, Codex, Gemini CLI, and Windsurf) how you work once. WikiDrive keeps your personal Wiki documents, working rules, and reusable templates in the cloud with simple drive-style sharing: keep docs private by default, share privately by email invite or live `/w/...` link with zero install, or share publicly so anyone can plug your workflow into their AI.
+**Shareable Cloud LLM Wiki** (*KO: AI가 기억하고, 링크로 공유하는 위키.*) — one cloud wiki across **ChatGPT, Claude, Cursor, and Gemini CLI** (plus Claude Code, Codex, and Windsurf). Keep your working rules, format templates, and personal Wiki documents private by default, share by invite or live `/w/...` link with zero install, or share publicly on Explore.
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
@@ -10,21 +10,19 @@
 [![wikidrive-app/wikidrive-mcp MCP server](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp/badges/score.svg)](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
 [![MCP Badge](https://lobehub.com/badge/mcp/wikidrive-app-wikidrive-mcp)](https://lobehub.com/mcp/wikidrive-app-wikidrive-mcp)
 
-![WikiDrive — One memory for every AI](./assets/demo.gif)
+![WikiDrive — Shareable Cloud LLM Wiki](./assets/demo.gif)
 
-`wikidrive-mcp` is the official MCP server package for [WikiDrive](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp). It is a small, zero-dependency Node.js (18.18+) `stdio` bridge to the hosted WikiDrive MCP endpoint `https://wikidrive.app/mcp`, with OAuth 2.1 sign-in (dynamic client registration + PKCE). You can also connect to the hosted endpoint directly, without this package.
+`wikidrive-mcp` is the official zero-dependency Node.js (`18.18+`) `stdio` MCP bridge to `https://wikidrive.app/mcp` with OAuth 2.1 (DCR + PKCE). You can also connect directly to `https://wikidrive.app/mcp` without installing this package.
 
 ---
 
 ## How it works
 
-1. **Connect once.** Link WikiDrive across **ChatGPT, Claude, and Cursor** (plus Claude Code, Codex, Gemini CLI, and Windsurf).
-2. **Save to your Cloud LLM Wiki.** Save working rules (`wikidrive_capture`) and distilled Wiki documents (`wikidrive_create_doc`) in plain text. Every connected AI recalls them first with `wikidrive_recall`.
-3. **Share like a cloud drive (Private · Link · Public).** Keep your docs private by default, share any personal Wiki doc via an unlisted live `/w/...` link (zero install, save to your AI) or private email invite, or share a workflow publicly on Explore so anyone can plug it into their AI.
+1. **Connect once:** Link WikiDrive across **ChatGPT, Claude, Cursor, and Gemini CLI** (plus Claude Code, Codex, and Windsurf).
+2. **Start in 1 prompt (Bootstrap):** Ask your AI `"Organize what you know about me into my WikiDrive LLM Wiki"` (or use the `bootstrap_wiki` MCP prompt), then click the link in the reply to view your live wiki graph in [My Drive](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
+3. **Remember & share like Google Drive:** Every connected AI recalls your rules (`wikidrive_recall`) and saves updates with secret masking and 1-step undo. Keep docs **Private by default**, share by **Invite/Link (`/w/...`)**, or **Share publicly** on Explore.
 
-Your docs and rules are plain text you can inspect and edit in **My Drive** at [wikidrive.app/en-global/studio](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
-
-**Plans:** Free to start with **5 personal Cloud LLM Wiki docs** (plus 1 starter doc), **3 connected AI apps** (e.g., ChatGPT, Claude, Cursor), up to 2 shared Human Agents, and 100 MB storage. **Pro (`$9/mo`)** unlocks **Unlimited** personal docs and AI apps (join the waitlist at [wikidrive.app/en-global/plans](https://wikidrive.app/en-global/plans?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)).
+Free to start at [wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp) — inspect, graph, edit, or undo everything in plain text anytime. Say `"don't record"` to pause saving in any chat.
 
 ---
 
@@ -193,7 +191,7 @@ Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`*
 | `wikidrive_consult_agent` | Read-only | Run a task through a shared Human Agent you have access to, without exposing its private rules |
 
 ### MCP Prompts & Resources
-- **Prompts (`prompts/list`, `prompts/get`):** `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent` (with `completion/complete` for live topics and Know-How Graph layers)
+- **Prompts (`prompts/list`, `prompts/get`):** `bootstrap_wiki`, `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent` (with `completion/complete` for live topics and layers)
 - **Resources & Templates (`resources/list`, `resources/templates/list`, `resources/read`):** `wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`, `wikidrive://guide/quickstart`, `wikidrive://guide/skill`
 
 ---

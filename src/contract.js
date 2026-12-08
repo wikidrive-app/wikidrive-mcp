@@ -258,7 +258,7 @@ export const STATIC_RESOURCE_TEMPLATES = [
 const QUICKSTART_MARKDOWN = [
   '# WikiDrive MCP Quickstart',
   '',
-  'Your AI forgets. WikiDrive does not.',
+  'Shareable Cloud LLM Wiki across ChatGPT, Claude, Cursor, and Gemini CLI — private by default, shareable by invite/link (`/w/...`), or publicly shared.',
   '',
   '- **Hosted Remote MCP:** `https://wikidrive.app/mcp` (Streamable HTTP, OAuth 2.1 DCR + PKCE)',
   '- **Local stdio bridge:** `npx -y wikidrive-mcp --oauth`',
@@ -267,6 +267,7 @@ const QUICKSTART_MARKDOWN = [
   '- **Sign in once:** `npx wikidrive-mcp --login` (stores credentials in `~/.wikidrive/credentials.json` with mode `0600`)',
   '',
   '## Core Loop',
+  '0. Ask your AI to organize what it knows about you into your WikiDrive LLM Wiki (`bootstrap_wiki`), then click the returned link to view your live wiki graph.',
   '1. Call `wikidrive_recall` before substantive work (pass `topic`, optional `keywords`, or `agent_handle`).',
   '2. Call `wikidrive_capture` when the user states a standing rule (`layer`, `concept`, `links`, optional 34-format `part`).',
   '3. Call `wikidrive_revise` or `wikidrive_undo_doc` to update or roll back changes in one step.',
@@ -322,7 +323,7 @@ export const SERVER_INFO = {
 };
 
 export const INSPECTOR_INSTRUCTIONS =
-  'WikiDrive keeps the user’s working rules (judgment, procedure, boundary, style), saved prompts, format templates, and documents in My Drive, with automatic secret masking, for every connected AI. Call wikidrive_recall before substantive work, wikidrive_capture to save standing rules, and wikidrive_create_doc for distilled reusable knowledge.';
+  'WikiDrive is the user’s Shareable Cloud LLM Wiki across ChatGPT, Claude, Cursor, and Gemini CLI — private by default, shareable by invite/link (/w/...), or publicly shared. Call wikidrive_recall before substantive work, wikidrive_capture to save standing rules, and wikidrive_create_doc for distilled Wiki docs, including the returned clickable My LLM Wiki link on every save.';
 
 export function negotiateProtocolVersion(requested) {
   if (typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested)) {

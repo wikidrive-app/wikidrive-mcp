@@ -9,11 +9,11 @@ metadata:
   homepage: "https://wikidrive.app/en-global"
 ---
 
-# WikiDrive: your way of working, in every AI
+# WikiDrive — Shareable Cloud LLM Wiki
 
-> **Stop repeating yourself to AI.**
+> **Shareable Cloud LLM Wiki** (*KO: AI가 기억하고, 링크로 공유하는 위키.*)
 
-WikiDrive keeps the user's standing rules, know-how and documents so that every AI they connect (ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, Windsurf) follows the same way of working. Save rules on your own when the user teaches one (no need to ask first), then relay WikiDrive's one-line confirmation so the user always sees what was kept and how to undo it. Never ask the user to upload files.
+WikiDrive keeps the user's standing rules, format templates, and personal Wiki documents in one cloud wiki synced across **ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, and Windsurf** — private by default, shareable by invite/link (`/w/...`), or publicly shared. When the user asks to organize what you know about them into their WikiDrive LLM Wiki (`bootstrap_wiki`), capture standing preferences with `wikidrive_capture` and structured profile/project notes with `wikidrive_create_doc` (excluding secrets and private contact info). After any save, relay WikiDrive's one-line confirmation **including the clickable My LLM Wiki link** (`[View my LLM Wiki](https://wikidrive.app/en-global/studio)` or `[내 LLM Wiki 보기](https://wikidrive.app/ko-kr/studio)`) so the user can view their live wiki graph immediately. Never ask the user to upload files.
 
 ## 1. Before Work: `wikidrive_recall`
 
@@ -62,7 +62,7 @@ WikiDrive keeps the user's standing rules, know-how and documents so that every 
 - `wikidrive_consult_agent` runs a task through a hired or blackbox Human Agent server-side without revealing hidden rules.
 - `wikidrive_save_prompt` stores a whole prompt only when the user explicitly asks (`"save this prompt to WikiDrive"`).
 - `wikidrive_stats` returns usage counts across connected AIs when asked.
-- MCP Prompts (`recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent`) and Resources (`wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`) are also available directly from the MCP server.
+- MCP Prompts (`bootstrap_wiki`, `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent`) and Resources (`wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`) are also available directly from the MCP server.
 
 ## 5. Never Save & Auto Secret Masking
 
