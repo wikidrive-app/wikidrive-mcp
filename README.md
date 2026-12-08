@@ -1,6 +1,6 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-**Shareable Cloud LLM Wiki — Connect in AI. Save. Monetize.** Tell ChatGPT, Claude, Cursor (plus Claude Code, Codex, Gemini CLI, and Windsurf) how you work once. WikiDrive keeps your personal Wiki documents, rules, and reusable templates in the cloud, lets you share docs with a 1-click link, and lets you publish and monetize Human Agents.
+**Shareable Cloud LLM Wiki.** Tell ChatGPT, Claude, Cursor (plus Claude Code, Codex, Gemini CLI, and Windsurf) how you work once. WikiDrive keeps your personal Wiki documents, working rules, and reusable templates in the cloud, lets you share any doc via a live link with zero install, and lets you optionally publish protected Human Agents.
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
@@ -18,9 +18,9 @@
 
 ## How it works
 
-1. **Connect in AI.** Link WikiDrive once across **ChatGPT, Claude, and Cursor** (plus Claude Code, Codex, Gemini CLI, and Windsurf).
-2. **Save to your Cloud LLM Wiki.** Save working rules (`wikidrive_capture`) and distilled Wiki documents (`wikidrive_create_doc`) in plain text. Every AI recalls them first with `wikidrive_recall`.
-3. **Share & Monetize.** Share any personal Wiki doc via an unlisted `/w/...` link, or publish your specialized workflow as a **Human Agent** that others can run via `wikidrive_consult_agent` without exposing your private rules.
+1. **Connect once.** Link WikiDrive across **ChatGPT, Claude, and Cursor** (plus Claude Code, Codex, Gemini CLI, and Windsurf).
+2. **Save to your Cloud LLM Wiki.** Save working rules (`wikidrive_capture`) and distilled Wiki documents (`wikidrive_create_doc`) in plain text. Every connected AI recalls them first with `wikidrive_recall`.
+3. **Share by link.** Share any personal Wiki doc via an unlisted live `/w/...` link (zero install, save to your AI), or publish your specialized workflow as a **Human Agent** that others can consult via `wikidrive_consult_agent` without exposing your private rules.
 
 Your docs and rules are plain text you can inspect and edit in **My Drive** at [wikidrive.app/en-global/studio](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
 
