@@ -3,7 +3,7 @@
   "name": "io.github.wikidrive-app/wikidrive-mcp",
   "title": "WikiDrive",
   "description": "Stop repeating yourself to AI. Save how you work once, and every AI you connect follows it.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "websiteUrl": "https://wikidrive.app/en-global",
   "icons": [
     {
@@ -31,7 +31,7 @@
     {
       "registryType": "npm",
       "identifier": "wikidrive-mcp",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -1,14 +1,17 @@
 import readline from 'node:readline';
 import { authenticate } from './auth.js';
 import {
+  completeStaticArgument,
   getStaticPromptResult,
   getStaticTools,
   INSPECTOR_INSTRUCTIONS,
+  LOG_LEVELS,
   negotiateProtocolVersion,
   readStaticResource,
   SERVER_INFO,
   STATIC_PROMPTS,
   STATIC_RESOURCES,
+  STATIC_RESOURCE_TEMPLATES,
 } from './contract.js';
 import { createHttpTransport, UnauthorizedError } from './transport.js';
 
@@ -69,12 +72,50 @@ export function createBridge({
     stdout.write(`${JSON.stringify(msg)}\n`);
   }
 
+  function localFallbackFor(msg) {
+    if (msg.method === 'prompts/list') {
+      return rpcResult(msg.id, { prompts: STATIC_PROMPTS });
+    }
+    if (msg.method === 'prompts/get') {
+      const promptResult = getStaticPromptResult(msg.params?.name, msg.params?.arguments, config.mode);
+      return promptResult
+        ? rpcResult(msg.id, promptResult)
+        : rpcError(msg.id, -32602, `Unknown prompt: ${msg.params?.name || ''}`);
+    }
+    if (msg.method === 'resources/templates/list') {
+      return rpcResult(msg.id, { resourceTemplates: STATIC_RESOURCE_TEMPLATES });
+    }
+    if (msg.method === 'resources/read') {
+      const resource = readStaticResource(msg.params?.uri);
+      return resource ? rpcResult(msg.id, { contents: [resource] }) : null;
+    }
+    if (msg.method === 'completion/complete') {
+      const completed = completeStaticArgument(msg.params);
+      return completed ? rpcResult(msg.id, completed) : rpcError(msg.id, -32602, 'Invalid params');
+    }
+    if (msg.method === 'logging/setLevel') {
+      const lvl = msg.params?.level;
+      return typeof lvl === 'string' && LOG_LEVELS.has(lvl)
+        ? rpcResult(msg.id, {})
+        : rpcError(msg.id, -32602, 'Invalid params');
+    }
+    return null;
+  }
+
   async function forwardAuthenticated(msg) {
     const isNotification = !('id' in msg) || msg.id === null;
     try {
       const res = await httpTransport.send(msg);
       if (!isNotification && res?.body) {
-        writeMessage(res.body);
+        const body = res.body;
+        if (body?.error && (body.error.code === -32601 || (msg.method === 'resources/read' && body.error.code === -32602))) {
+          const fallback = localFallbackFor(msg);
+          if (fallback) {
+            writeMessage(fallback);
+            return;
+          }
+        }
+        writeMessage(body);
       }
     } catch (err) {
       if (isNotification) {
@@ -112,7 +153,7 @@ export function createBridge({
         writeMessage(
           rpcResult(msg.id, {
             protocolVersion,
-            capabilities: { tools: {}, prompts: {}, resources: {} },
+            capabilities: { tools: {}, prompts: {}, resources: {}, completions: {} },
             serverInfo: SERVER_INFO,
             instructions: INSPECTOR_INSTRUCTIONS,
           })
@@ -149,7 +190,7 @@ export function createBridge({
     }
 
     if (msg.method === 'prompts/get') {
-      const promptResult = getStaticPromptResult(msg.params?.name, msg.params?.arguments);
+      const promptResult = getStaticPromptResult(msg.params?.name, msg.params?.arguments, config.mode);
       if (!promptResult) {
         writeMessage(rpcError(msg.id, -32602, `Unknown prompt: ${msg.params?.name || ''}`));
         return;
@@ -163,6 +204,11 @@ export function createBridge({
       return;
     }
 
+    if (msg.method === 'resources/templates/list') {
+      writeMessage(rpcResult(msg.id, { resourceTemplates: STATIC_RESOURCE_TEMPLATES }));
+      return;
+    }
+
     if (msg.method === 'resources/read') {
       const resource = readStaticResource(msg.params?.uri);
       if (!resource) {
@@ -170,6 +216,26 @@ export function createBridge({
         return;
       }
       writeMessage(rpcResult(msg.id, { contents: [resource] }));
+      return;
+    }
+
+    if (msg.method === 'completion/complete') {
+      const completed = completeStaticArgument(msg.params);
+      if (!completed) {
+        writeMessage(rpcError(msg.id, -32602, 'Invalid params'));
+        return;
+      }
+      writeMessage(rpcResult(msg.id, completed));
+      return;
+    }
+
+    if (msg.method === 'logging/setLevel') {
+      const lvl = msg.params?.level;
+      if (typeof lvl !== 'string' || !LOG_LEVELS.has(lvl)) {
+        writeMessage(rpcError(msg.id, -32602, 'Invalid params'));
+        return;
+      }
+      writeMessage(rpcResult(msg.id, {}));
       return;
     }
 

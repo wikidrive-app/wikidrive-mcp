@@ -249,12 +249,56 @@ test('stdio bridge unauthenticated inspector mode serves prompts/list, prompts/g
     assert.equal(lines.length, 4);
     assert.equal(lines[0].result.protocolVersion, '2024-11-05');
     assert.ok(lines[0].result.capabilities.prompts);
-    assert.equal(lines[1].result.prompts.length, 2);
+    assert.ok(lines[0].result.capabilities.completions);
+    assert.equal(lines[1].result.prompts.length, 5);
     assert.equal(lines[1].result.prompts[0].name, 'recall_rules');
     assert.match(lines[2].result.messages[0].content.text, /wikidrive_recall/);
     assert.equal(lines[3].result.contents[0].uri, 'wikidrive://guide/skill');
     assert.match(lines[3].result.contents[0].text, /wikidrive/i);
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('stdio bridge supports resources/templates/list, completion/complete, logging/setLevel, and authenticated fallback', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-prim-'));
+  const mockServer = await startMockMcpServer();
+  const syntheticToken = FAKE_TEST_BEARER;
+
+  try {
+    const input = [
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'cursor', version: '1.0' } },
+      }),
+      JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'prompts/list' }),
+      JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'resources/templates/list' }),
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 4,
+        method: 'completion/complete',
+        params: { ref: { type: 'ref/prompt', name: 'save_rule' }, argument: { name: 'layer', value: 'j' } },
+      }),
+      JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'logging/setLevel', params: { level: 'info' } }),
+      JSON.stringify({ jsonrpc: '2.0', id: 6, method: 'resources/read', params: { uri: 'wikidrive://guide/quickstart' } }),
+    ].join('\n') + '\n';
+
+    const res = await runCli(
+      ['--endpoint', mockServer.url, '--token', syntheticToken],
+      { input, env: { WIKIDRIVE_CONFIG_DIR: dir } }
+    );
+    assert.equal(res.code, 0);
+    const lines = res.stdout.trim().split(/\r?\n/).map((l) => JSON.parse(l));
+    assert.equal(lines.length, 6);
+    assert.equal(lines[1].result.prompts.length, 5);
+    assert.equal(lines[2].result.resourceTemplates.length, 2);
+    assert.deepEqual(lines[3].result.completion.values, ['judgment']);
+    assert.deepEqual(lines[4].result, {});
+    assert.equal(lines[5].result.contents[0].uri, 'wikidrive://guide/quickstart');
+  } finally {
+    await mockServer.close();
     await rm(dir, { recursive: true, force: true });
   }
 });

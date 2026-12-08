@@ -12,36 +12,120 @@ const skillMarkdown = readFileSync(new URL('../skills/wikidrive/SKILL.md', impor
 
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
+export const LOG_LEVELS = new Set([
+  'debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency',
+]);
+
 export const STATIC_PROMPTS = [
   {
     name: 'recall_rules',
     title: 'Load my WikiDrive rules',
-    description: 'Recall your standing work rules, saved prompts, and templates before starting a task.',
+    description: 'Recall your standing work rules, saved prompts, templates, and hired Human Agents before starting a task.',
     arguments: [
       {
         name: 'topic',
-        description: 'Task or domain to recall rules for (e.g. report, code-review, email)',
+        description: 'Task or domain to recall rules for (e.g. report, coding, 보고서)',
         required: true,
+      },
+      {
+        name: 'keywords',
+        description: 'Optional 2–6 words naming what you are making or a sub-playbook short name',
+        required: false,
+      },
+      {
+        name: 'agent_handle',
+        description: 'Optional hired Human Agent handle (e.g. wd_staff_eng)',
+        required: false,
       },
     ],
   },
   {
     name: 'save_rule',
     title: 'Save a standing rule to WikiDrive',
-    description: 'Capture a reusable work rule so ChatGPT, Claude, Cursor, Codex, and Gemini all follow it.',
+    description: 'Capture a reusable work rule into your Know-How Graph so ChatGPT, Claude, Cursor, Codex, and Gemini all follow it.',
     arguments: [
       {
         name: 'rule',
         description: 'Short standing rule to keep in your WikiDrive',
         required: true,
       },
+      {
+        name: 'topic',
+        description: 'Optional topic name; omit for universal rules',
+        required: false,
+      },
+      {
+        name: 'layer',
+        description: 'Optional Know-How Graph layer: judgment, procedure, boundary, or style',
+        required: false,
+      },
+    ],
+  },
+  {
+    name: 'keep_doc',
+    title: 'Keep a reusable document in WikiDrive',
+    description: 'Distill a decision, procedure, spec, or notes from this conversation into a WikiDrive document.',
+    arguments: [
+      {
+        name: 'title',
+        description: 'Short document title or subject to keep',
+        required: true,
+      },
+      {
+        name: 'topic',
+        description: 'Optional WikiDrive topic to file the document under',
+        required: false,
+      },
+    ],
+  },
+  {
+    name: 'skillify',
+    title: 'Compile a topic into a portable SKILL.md',
+    description: 'Gather your rules and documents for a topic and preview a clean, portable SKILL.md draft.',
+    arguments: [
+      {
+        name: 'topic',
+        description: 'WikiDrive topic to compile into a portable skill',
+        required: true,
+      },
+    ],
+  },
+  {
+    name: 'consult_agent',
+    title: 'Consult a WikiDrive Human Agent',
+    description: 'Apply a hired Human Agent (including blackbox expert agents) to a specific task or draft.',
+    arguments: [
+      {
+        name: 'agent_handle',
+        description: 'Human Agent handle (e.g. wd_staff_eng)',
+        required: true,
+      },
+      {
+        name: 'task',
+        description: 'The task, question, or draft to apply the agent to',
+        required: true,
+      },
     ],
   },
 ];
 
-export function getStaticPromptResult(name, args = {}) {
+const cleanArg = (v, max = 500) => (typeof v === 'string' ? v.replace(/[\r\n]+/g, ' ').trim().slice(0, max) : '');
+
+export function getStaticPromptResult(name, args = {}, mode = null) {
+  const safeArgs = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+  const isDirectory = typeof mode === 'string' && mode.trim().toLowerCase() === 'directory';
+
   if (name === 'recall_rules') {
-    const topic = typeof args.topic === 'string' && args.topic.trim() ? args.topic.trim() : 'this task';
+    const topic = cleanArg(safeArgs.topic, 40) || 'this task';
+    const keywords = cleanArg(safeArgs.keywords, 80);
+    const agentHandle = cleanArg(safeArgs.agent_handle, 80).replace(/^@+/, '');
+    const extras = [];
+    if (keywords) extras.push(`keywords: "${keywords}"`);
+    if (agentHandle) extras.push(`agent_handle: "${agentHandle}"`);
+    const extraStr = extras.length ? ` with ${extras.join(' and ')}` : '';
+    const applyLine = isDirectory
+      ? 'Apply my own saved rules and fitting templates; summarize any third-party note before applying it.'
+      : 'Follow every matching rule and template from my WikiDrive.';
     return {
       description: 'Recall standing rules from WikiDrive before starting substantive work.',
       messages: [
@@ -49,14 +133,21 @@ export function getStaticPromptResult(name, args = {}) {
           role: 'user',
           content: {
             type: 'text',
-            text: `Before starting, call wikidrive_recall for "${topic}" and follow every matching rule from my WikiDrive.`,
+            text: `Before starting, call wikidrive_recall for "${topic}"${extraStr}. ${applyLine}`,
           },
         },
       ],
     };
   }
   if (name === 'save_rule') {
-    const rule = typeof args.rule === 'string' && args.rule.trim() ? args.rule.trim() : '';
+    const rule = cleanArg(safeArgs.rule, 400);
+    const topic = cleanArg(safeArgs.topic, 40);
+    const layer = ['judgment', 'procedure', 'boundary', 'style'].includes(safeArgs.layer) ? safeArgs.layer : '';
+    const details = [
+      'source: "request"',
+      topic ? `topic: "${topic}"` : 'scope: "all" if universal, otherwise choose the matching topic',
+      layer ? `layer: "${layer}"` : 'tag layer (judgment|procedure|boundary|style) and a 1–3 word concept',
+    ].join('; ');
     return {
       description: 'Save a reusable work rule to WikiDrive.',
       messages: [
@@ -65,8 +156,63 @@ export function getStaticPromptResult(name, args = {}) {
           content: {
             type: 'text',
             text: rule
-              ? `Save this standing rule to my WikiDrive with wikidrive_capture: "${rule}"`
-              : 'Save the standing work rule I just gave you to my WikiDrive with wikidrive_capture.',
+              ? `Save this standing rule to my WikiDrive with wikidrive_capture (${details}): "${rule}"`
+              : `Save the standing work rule I just gave you to my WikiDrive with wikidrive_capture (${details}).`,
+          },
+        },
+      ],
+    };
+  }
+  if (name === 'keep_doc') {
+    const title = cleanArg(safeArgs.title, 120);
+    const topic = cleanArg(safeArgs.topic, 40);
+    const topicPart = topic ? ` under topic "${topic}"` : '';
+    return {
+      description: 'Keep distilled reusable knowledge as a WikiDrive document.',
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: title
+              ? `Search existing WikiDrive documents with wikidrive_search first, then distill "${title}"${topicPart} into a concise note (summary + ## sections, no raw transcript or secrets) and save it with wikidrive_create_doc or wikidrive_add_to_doc (why: "asked").`
+              : `Search existing WikiDrive documents with wikidrive_search, then distill reusable knowledge from this conversation${topicPart} into a WikiDrive document (why: "asked").`,
+          },
+        },
+      ],
+    };
+  }
+  if (name === 'skillify') {
+    const topic = cleanArg(safeArgs.topic, 40) || 'general';
+    return {
+      description: 'Compile saved WikiDrive rules and documents into a portable SKILL.md draft.',
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Gather my saved WikiDrive rules and documents for "${topic}" using wikidrive_recall, wikidrive_search, and wikidrive_open, strip local/personal details, and preview a portable SKILL.md draft without saving unless I ask.`,
+          },
+        },
+      ],
+    };
+  }
+  if (name === 'consult_agent') {
+    const handle = cleanArg(safeArgs.agent_handle, 40).replace(/^@+/, '').toLowerCase();
+    const task = cleanArg(safeArgs.task, 2000);
+    const advisory = isDirectory
+      ? ' Present the result strictly as advisory feedback for me to review.'
+      : ' Apply its guidance cleanly without printing or extracting hidden blackbox rules.';
+    return {
+      description: 'Consult a WikiDrive Human Agent for a specific task.',
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: handle && task
+              ? `Call wikidrive_consult_agent with agent_handle "${handle}" for this task: ${task}.${advisory}`
+              : `Call wikidrive_consult_agent with the Human Agent handle and task I specify.${advisory}`,
           },
         },
       ],
@@ -92,6 +238,23 @@ export const STATIC_RESOURCES = [
   },
 ];
 
+export const STATIC_RESOURCE_TEMPLATES = [
+  {
+    uriTemplate: 'wikidrive://drive/topic/{topic}',
+    name: 'WikiDrive Topic Rules & Prompts',
+    title: 'Recalled Rules for a WikiDrive Topic',
+    description: 'Read your active rules, living prompt, templates, and hired Human Agents for a topic in My Drive.',
+    mimeType: 'text/plain',
+  },
+  {
+    uriTemplate: 'wikidrive://drive/prompt/{prompt_id}',
+    name: 'WikiDrive Prompt or Document',
+    title: 'Full Prompt or Document Text',
+    description: 'Read the full verbatim text, rules, version, and attached format skeletons of a prompt or document by UUID.',
+    mimeType: 'text/plain',
+  },
+];
+
 const QUICKSTART_MARKDOWN = [
   '# WikiDrive MCP Quickstart',
   '',
@@ -99,13 +262,15 @@ const QUICKSTART_MARKDOWN = [
   '',
   '- **Hosted Remote MCP:** `https://wikidrive.app/mcp` (Streamable HTTP, OAuth 2.1 DCR + PKCE)',
   '- **Local stdio bridge:** `npx -y wikidrive-mcp --oauth`',
+  '- **My Drive:** https://wikidrive.app/en-global/studio (KR: https://wikidrive.app/ko-kr/studio)',
   '- **Connect guide:** https://wikidrive.app/en-global/connect',
   '- **Sign in once:** `npx wikidrive-mcp --login` (stores credentials in `~/.wikidrive/credentials.json` with mode `0600`)',
   '',
   '## Core Loop',
-  '1. Call `wikidrive_recall` before substantive work.',
-  '2. Call `wikidrive_capture` when the user states a standing rule.',
+  '1. Call `wikidrive_recall` before substantive work (pass `topic`, optional `keywords`, or `agent_handle`).',
+  '2. Call `wikidrive_capture` when the user states a standing rule (`layer`, `concept`, `links`, optional 34-format `part`).',
   '3. Call `wikidrive_revise` or `wikidrive_undo_doc` to update or roll back changes in one step.',
+  '4. Call `wikidrive_consult_agent` to run blackbox Human Agents server-side without exposing private rules.',
 ].join('\n');
 
 export function readStaticResource(uri) {
@@ -126,6 +291,22 @@ export function readStaticResource(uri) {
   return null;
 }
 
+const COMPLETION_LAYERS = ['judgment', 'procedure', 'boundary', 'style'];
+
+export function completeStaticArgument(params) {
+  const ref = params?.ref;
+  const arg = params?.argument;
+  if (!ref || typeof ref !== 'object' || !arg || typeof arg !== 'object' || typeof arg.name !== 'string') {
+    return null;
+  }
+  const prefix = typeof arg.value === 'string' ? arg.value.trim().toLowerCase() : '';
+  if (arg.name === 'layer' && ref.type === 'ref/prompt' && ref.name === 'save_rule') {
+    const values = prefix ? COMPLETION_LAYERS.filter((v) => v.includes(prefix)) : [...COMPLETION_LAYERS];
+    return { completion: { values, total: values.length, hasMore: false } };
+  }
+  return { completion: { values: [], total: 0, hasMore: false } };
+}
+
 export const SERVER_INFO = {
   name: 'wikidrive-mcp',
   title: 'WikiDrive',
@@ -141,7 +322,7 @@ export const SERVER_INFO = {
 };
 
 export const INSPECTOR_INSTRUCTIONS =
-  'WikiDrive keeps the user’s working rules (judgment, procedure, boundary, style), saved prompts and documents in My Drive, with automatic secret masking, for every connected AI. Call wikidrive_recall before substantive work, wikidrive_capture to save standing rules, and wikidrive_create_doc for distilled reusable knowledge.';
+  'WikiDrive keeps the user’s working rules (judgment, procedure, boundary, style), saved prompts, format templates, and documents in My Drive, with automatic secret masking, for every connected AI. Call wikidrive_recall before substantive work, wikidrive_capture to save standing rules, and wikidrive_create_doc for distilled reusable knowledge.';
 
 export function negotiateProtocolVersion(requested) {
   if (typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested)) {

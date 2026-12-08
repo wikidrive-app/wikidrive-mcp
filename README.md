@@ -32,7 +32,7 @@ Free to start (up to 2 hired Human Agents and unlimited rules & documents within
 
 ## Connect
 
-Connect either **directly to the hosted Streamable HTTP endpoint** (`https://wikidrive.app/mcp`, supporting `Mcp-Session-Id` sessions, `ToolAnnotations`, and `icons`) or through this **local `npx -y wikidrive-mcp` bridge** (for clients that prefer a local `stdio` command, headless tokens, or `--mode directory`). Step-by-step guide: [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
+Connect either **directly to the hosted Streamable HTTP endpoint** (`https://wikidrive.app/mcp`, supporting MCP `2025-11-25` Tools, Prompts, Resources, Resource Templates, Completions, `ToolAnnotations`, and `icons` with OAuth 2.1 DCR + PKCE) or through this **local `npx -y wikidrive-mcp --oauth` bridge** (for clients that prefer a local `stdio` command, headless tokens, or `--mode directory`). Step-by-step guide: [wikidrive.app/en-global/connect](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
 
 ### Claude (web and desktop)
 - **Connector:** [Add WikiDrive as a custom connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=WikiDrive&connectorUrl=https%3A%2F%2Fwikidrive.app%2Fmcp)
@@ -193,6 +193,10 @@ Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`*
 | `wikidrive_stats` | Read-only | See how your AIs used WikiDrive over 7 days, 30 days and all time |
 | `wikidrive_workspaces` | Read-only | List your WikiDrive workspaces (My Drive and invited workspaces) |
 | `wikidrive_consult_agent` | Read-only | Run a task through a Human Agent you have access to, without exposing its private rules |
+
+### MCP Prompts & Resources
+- **Prompts (`prompts/list`, `prompts/get`):** `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent` (with `completion/complete` for live topics and Know-How Graph layers)
+- **Resources & Templates (`resources/list`, `resources/templates/list`, `resources/read`):** `wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`, `wikidrive://guide/quickstart`, `wikidrive://guide/skill`
 
 ---
 

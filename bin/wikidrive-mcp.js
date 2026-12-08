@@ -66,6 +66,7 @@ async function main() {
   }
 
   if (config.status) {
+    const expired = Boolean(config.expiresAt && Number.isFinite(Date.parse(config.expiresAt)) && Date.parse(config.expiresAt) <= Date.now());
     process.stdout.write(
       JSON.stringify(
         {
@@ -77,6 +78,7 @@ async function main() {
           mode: config.mode || 'default',
           credentialsPath: config.credentialsPath,
           expiresAt: config.expiresAt,
+          expired,
         },
         null,
         2
