@@ -1,6 +1,6 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-**Stop repeating yourself to AI.** Tell any AI how you work once. WikiDrive keeps it, and every AI you connect (ChatGPT, Claude, Cursor, Claude Code, Codex, Gemini CLI, Windsurf) follows it the next time you do that kind of work.
+**Shareable Cloud LLM Wiki — Connect in AI. Save. Monetize.** Tell ChatGPT, Claude, Cursor (plus Claude Code, Codex, Gemini CLI, and Windsurf) how you work once. WikiDrive keeps your personal Wiki documents, rules, and reusable templates in the cloud, lets you share docs with a 1-click link, and lets you publish and monetize Human Agents.
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
@@ -18,15 +18,13 @@
 
 ## How it works
 
-1. **Say it once.** In any connected AI: "Lead with a one-line decision." "Abstracts stay under 250 words." "Run lint before every PR."
-2. **WikiDrive keeps it.** The AI saves the rule to your WikiDrive with `wikidrive_capture` and tells you in one line what it kept and how to undo it.
-3. **Every AI follows it.** The next time you start that kind of work, in any connected AI, `wikidrive_recall` loads your rules first.
+1. **Connect in AI.** Link WikiDrive once across **ChatGPT, Claude, and Cursor** (plus Claude Code, Codex, Gemini CLI, and Windsurf).
+2. **Save to your Cloud LLM Wiki.** Save working rules (`wikidrive_capture`) and distilled Wiki documents (`wikidrive_create_doc`) in plain text. Every AI recalls them first with `wikidrive_recall`.
+3. **Share & Monetize.** Share any personal Wiki doc via an unlisted `/w/...` link, or publish your specialized workflow as a **Human Agent** that others can run via `wikidrive_consult_agent` without exposing your private rules.
 
-Your rules are plain text you can read and edit in **My Drive** at [wikidrive.app/en-global/studio](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
+Your docs and rules are plain text you can inspect and edit in **My Drive** at [wikidrive.app/en-global/studio](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp), with version history and one-step undo. API keys and other secrets are masked as `[SECRET]` before anything is saved. Say "don't record" and nothing more is saved in that chat.
 
-You can also bring in a **Human Agent**: another person's proven way of working that your AI can run for you with `wikidrive_consult_agent`, without exposing their private rules.
-
-Free to start (up to 2 hired Human Agents and unlimited rules & documents within 100 MB storage; paid tiers via waitlist at [wikidrive.app/en-global/plans](https://wikidrive.app/en-global/plans?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)).
+**Plans:** Free to start with **5 personal Cloud LLM Wiki docs** (plus 1 starter doc), **3 connected AI apps** (e.g., ChatGPT, Claude, Cursor), up to 2 hired Human Agents, and 100 MB storage. **Pro (`$9/mo`)** unlocks **Unlimited** personal docs and AI apps (join the waitlist at [wikidrive.app/en-global/plans](https://wikidrive.app/en-global/plans?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)).
 
 ---
 

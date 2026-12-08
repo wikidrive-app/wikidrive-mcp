@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.wikidrive-app/wikidrive-mcp",
   "title": "WikiDrive",
-  "description": "Stop repeating yourself to AI. Save how you work once, and every AI you connect follows it.",
+  "description": "Shareable Cloud LLM Wiki for ChatGPT, Claude & Cursor. Connect in AI. Save. Monetize.",
   "version": "1.1.0",
   "websiteUrl": "https://wikidrive.app/en-global",
   "icons": [
