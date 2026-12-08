@@ -18,9 +18,21 @@ export const LOG_LEVELS = new Set([
 
 export const STATIC_PROMPTS = [
   {
+    name: 'bootstrap_wiki',
+    title: 'Build my personal LLM Wiki in WikiDrive',
+    description: 'Organize everything this AI knows about you—your projects, working style, and preferences—and save it to your WikiDrive LLM Wiki.',
+    arguments: [
+      {
+        name: 'focus',
+        description: 'Optional focus area (e.g. work projects, writing style, coding preferences)',
+        required: false,
+      },
+    ],
+  },
+  {
     name: 'recall_rules',
     title: 'Load my WikiDrive rules',
-    description: 'Recall your standing work rules, saved prompts, templates, and hired Human Agents before starting a task.',
+    description: 'Recall your standing work rules, saved prompts, templates, and enabled Human Agents before starting a task.',
     arguments: [
       {
         name: 'topic',
@@ -34,7 +46,7 @@ export const STATIC_PROMPTS = [
       },
       {
         name: 'agent_handle',
-        description: 'Optional hired Human Agent handle (e.g. wd_staff_eng)',
+        description: 'Optional shared Human Agent handle (e.g. wd_staff_eng)',
         required: false,
       },
     ],
@@ -93,7 +105,7 @@ export const STATIC_PROMPTS = [
   {
     name: 'consult_agent',
     title: 'Consult a WikiDrive Human Agent',
-    description: 'Apply a hired Human Agent (including blackbox expert agents) to a specific task or draft.',
+    description: 'Apply a shared Human Agent (including blackbox expert agents) to a specific task or draft.',
     arguments: [
       {
         name: 'agent_handle',
@@ -115,6 +127,22 @@ export function getStaticPromptResult(name, args = {}, mode = null) {
   const safeArgs = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
   const isDirectory = typeof mode === 'string' && mode.trim().toLowerCase() === 'directory';
 
+  if (name === 'bootstrap_wiki') {
+    const focus = cleanArg(safeArgs.focus, 120);
+    const focusNote = focus ? ` Focus especially on: ${focus}.` : '';
+    return {
+      description: 'Organize what this AI knows about you into your personal WikiDrive LLM Wiki.',
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Organize everything you know about me—my ongoing projects, working style, communication preferences, and recurring workflows—and save it to my WikiDrive LLM Wiki.${focusNote} Exclude secrets, passwords, private contact info, or one-off task details. Save standing preferences with wikidrive_capture (source: "request", tagged with layer and concept) and save structured profile/project notes with wikidrive_create_doc (why: "asked"). In your reply, summarize what was saved and include the clickable link to view my live LLM Wiki graph in My Drive.`,
+          },
+        },
+      ],
+    };
+  }
   if (name === 'recall_rules') {
     const topic = cleanArg(safeArgs.topic, 40) || 'this task';
     const keywords = cleanArg(safeArgs.keywords, 80);
@@ -243,7 +271,7 @@ export const STATIC_RESOURCE_TEMPLATES = [
     uriTemplate: 'wikidrive://drive/topic/{topic}',
     name: 'WikiDrive Topic Rules & Prompts',
     title: 'Recalled Rules for a WikiDrive Topic',
-    description: 'Read your active rules, living prompt, templates, and hired Human Agents for a topic in My Drive.',
+    description: 'Read your active rules, living prompt, templates, and enabled Human Agents for a topic in My Drive.',
     mimeType: 'text/plain',
   },
   {
