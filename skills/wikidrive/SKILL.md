@@ -56,13 +56,16 @@ WikiDrive keeps the user's standing rules, format templates, and personal Wiki d
 4. **Auto Salvage & Masking:** Never paste raw chat transcripts, full web pages, or tool outputs. WikiDrive automatically masks credentials and other secrets, and salvages problematic lines (`doc_line_problem` -> `[line not saved]` / `[저장하지 않은 줄]`). Relay any masked/omitted notice cleanly in one line.
 5. **1-Step Undo:** If the user says `undo` or `취소` after a rule save, call `wikidrive_revise`; after a document message, call `wikidrive_undo_doc` with the returned `prompt_id` and `version`.
 
-## 4. Whole Prompts, Search & Usage
+## 4. Team Chatrooms, Whole Prompts, Search & Usage
 
-- `wikidrive_search` finds saved prompts, documents, and public Human Agents; `wikidrive_open` reads full text, rules, attached templates, and version.
+- `wikidrive_workspaces` lists Personal My Drive and invited private team workspaces (`workspace_id`, `slug`, members, shared files/rules).
+- `wikidrive_team_post` posts a concise 1–2 line coworker update (with optional `reply_to_id` thread reply, `attached_doc_id`, and invisible `decisions`/`next_steps`/`open_questions` context for teammate AIs) directly into a team room.
+- `wikidrive_create_doc` also accepts optional `workspace_id` / `team_slug` and `post_to_chat` to share a created document straight into a team Drive and announce it in the team chatroom.
+- `wikidrive_search` finds saved prompts, documents, and shared items; `wikidrive_open` reads full text, rules, attached templates, and version.
 - `wikidrive_consult_agent` runs a task through a shared or blackbox Human Agent server-side without revealing hidden rules.
 - `wikidrive_save_prompt` stores a whole prompt only when the user explicitly asks (`"save this prompt to WikiDrive"`).
 - `wikidrive_stats` returns usage counts across connected AIs when asked.
-- MCP Prompts (`bootstrap_wiki`, `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent`) and Resources (`wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`) are also available directly from the MCP server.
+- MCP Prompts (`bootstrap_wiki`, `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent`) and Resources (`wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`, `wikidrive://drive/pact`, `wikidrive://team/{id}/pact`, `ui://wikidrive/workspace-picker.html`) are also available directly from the MCP server.
 
 ## 5. Never Save & Auto Secret Masking
 

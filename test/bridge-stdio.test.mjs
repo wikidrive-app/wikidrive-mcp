@@ -200,7 +200,8 @@ test('stdio bridge unauthenticated inspector mode serves initialize, tools/list,
     assert.equal(lines[0].result.protocolVersion, '2025-11-25');
     assert.deepEqual(lines[1], { jsonrpc: '2.0', id: 2, result: {} });
     assert.equal(lines[2].id, 3);
-    assert.equal(lines[2].result.tools.length, 13);
+    assert.equal(lines[2].result.tools.length, 14);
+    assert.ok(lines[2].result.tools.some((t) => t.name === 'wikidrive_team_post'));
     assert.equal(lines[2].result.tools[0].name, 'wikidrive_recall');
     assert.equal(lines[2].result.tools[0].annotations.title, 'Load my WikiDrive prompt');
     assert.equal(lines[3].result.resources.length, 2);
