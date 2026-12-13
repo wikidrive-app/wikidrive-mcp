@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires the WikiDrive MCP server (https://wikidrive.app/mcp or npx -y wikidrive-mcp) and network access.
 metadata:
   author: WikiDrive
-  version: "1.1.0"
+  version: "1.2.0"
   homepage: "https://wikidrive.app/en-global"
 ---
 
