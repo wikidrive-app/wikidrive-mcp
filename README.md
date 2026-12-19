@@ -214,8 +214,14 @@ Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`*
 | `wikidrive_team_post` | Write | Post a short message to a team chat you specify, optionally attaching a document you own |
 | `wikidrive_consult_agent` | Read-only | Run a task through a shared Human Agent you have access to, without exposing its private rules |
 
+## Choose a chat
+
+Ask “Show my WikiDrive chats without opening messages.” Choose My Chat for personal work or a team chat for shared work. In text-only clients, reply with the number. Choosing a chat leaves its messages untouched.
+
+To answer a request from WikiDrive, paste the request into your connected AI. Review the draft. Ask to share it in the original conversation when it is ready. Check the link after a successful reply.
+
 ### MCP Prompts & Resources
-- **Prompts (`prompts/list`, `prompts/get`):** `bootstrap_wiki`, `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent` (with `completion/complete` for live topics and layers)
+- **Prompts (`prompts/list`, `prompts/get`):** `bootstrap_wiki`, `recall_rules`, `save_rule`, `keep_doc`, `skillify`, `consult_agent` (with `completion/complete` for live topics and layers), `team_handoff`
 - **Resources & Templates (`resources/list`, `resources/templates/list`, `resources/read`):** `wikidrive://drive/topics`, `wikidrive://drive/topic/{topic}`, `wikidrive://drive/prompt/{prompt_id}`, `wikidrive://guide/quickstart`, `wikidrive://guide/skill`
 
 ---

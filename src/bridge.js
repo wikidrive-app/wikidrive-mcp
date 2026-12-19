@@ -9,7 +9,7 @@ import {
   negotiateProtocolVersion,
   readStaticResource,
   SERVER_INFO,
-  STATIC_PROMPTS,
+  chatPrompts,
   STATIC_RESOURCES,
   STATIC_RESOURCE_TEMPLATES,
 } from './contract.js';
@@ -74,7 +74,7 @@ export function createBridge({
 
   function localFallbackFor(msg) {
     if (msg.method === 'prompts/list') {
-      return rpcResult(msg.id, { prompts: STATIC_PROMPTS });
+      return rpcResult(msg.id, { prompts: chatPrompts(msg.params?._meta?.['openai/locale'] || process.env.LC_ALL || process.env.LANG) });
     }
     if (msg.method === 'prompts/get') {
       const promptResult = getStaticPromptResult(msg.params?.name, msg.params?.arguments, config.mode);
@@ -185,7 +185,7 @@ export function createBridge({
     }
 
     if (msg.method === 'prompts/list') {
-      writeMessage(rpcResult(msg.id, { prompts: STATIC_PROMPTS }));
+      writeMessage(rpcResult(msg.id, { prompts: chatPrompts(msg.params?._meta?.['openai/locale'] || process.env.LC_ALL || process.env.LANG) }));
       return;
     }
 

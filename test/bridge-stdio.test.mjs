@@ -257,9 +257,10 @@ test('stdio bridge unauthenticated inspector mode serves prompts/list, prompts/g
     assert.equal(lines[0].result.protocolVersion, '2024-11-05');
     assert.ok(lines[0].result.capabilities.prompts);
     assert.ok(lines[0].result.capabilities.completions);
-    assert.equal(lines[1].result.prompts.length, 6);
+    assert.equal(lines[1].result.prompts.length, 7);
     assert.equal(lines[1].result.prompts[0].name, 'bootstrap_wiki');
     assert.equal(lines[1].result.prompts[1].name, 'recall_rules');
+    assert.equal(lines[1].result.prompts.at(-1).name, 'team_handoff');
     assert.match(lines[2].result.messages[0].content.text, /WikiDrive LLM Wiki/);
     assert.match(lines[2].result.messages[0].content.text, /coding style/);
     assert.match(lines[3].result.messages[0].content.text, /wikidrive_recall/);
@@ -302,7 +303,7 @@ test('stdio bridge supports resources/templates/list, completion/complete, loggi
     assert.equal(res.code, 0);
     const lines = res.stdout.trim().split(/\r?\n/).map((l) => JSON.parse(l));
     assert.equal(lines.length, 6);
-    assert.equal(lines[1].result.prompts.length, 6);
+    assert.equal(lines[1].result.prompts.length, 7);
     assert.equal(lines[2].result.resourceTemplates.length, 2);
     assert.deepEqual(lines[3].result.completion.values, ['judgment']);
     assert.deepEqual(lines[4].result, {});

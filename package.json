@@ -1,8 +1,8 @@
 {
   "name": "wikidrive-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "mcpName": "io.github.wikidrive-app/wikidrive-mcp",
-  "description": "Your AIs, finally in the same room. MCP server for ChatGPT, Claude, Cursor, Gemini & Antigravity — shared drives, rules, and team chatroom handoffs (14 tools).",
+  "description": "Connect your AI to WikiDrive. Choose a chat and review a reply before sharing it.",
   "license": "MIT",
   "type": "module",
   "engines": {
