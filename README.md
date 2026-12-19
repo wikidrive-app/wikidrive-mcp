@@ -1,6 +1,6 @@
 # WikiDrive MCP (`wikidrive-mcp`)
 
-**Shareable Cloud LLM Wiki** (*KO: AI가 기억하고, 링크로 공유하는 위키.*) — one cloud wiki across **ChatGPT, Claude, Cursor, and Gemini CLI** (plus Claude Code, Codex, and Windsurf). Keep your working rules, format templates, and personal Wiki documents private by default, share by invite or live `/w/...` link with zero install, or share publicly on Explore.
+Bring a draft from your AI assistant into a private WikiDrive team chat. A teammate can read the file and answer in the same conversation. Your personal wiki holds the rules, prompts and templates you use across clients.
 
 [![Website](https://img.shields.io/badge/Website-wikidrive.app-5146C7)](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
 [![Remote MCP](https://img.shields.io/badge/Remote_MCP-wikidrive.app%2Fmcp-22c55e)](https://wikidrive.app/en-global/connect?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp)
@@ -10,17 +10,40 @@
 [![wikidrive-app/wikidrive-mcp MCP server](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp/badges/score.svg)](https://glama.ai/mcp/servers/wikidrive-app/wikidrive-mcp)
 [![MCP Badge](https://lobehub.com/badge/mcp/wikidrive-app-wikidrive-mcp)](https://lobehub.com/mcp/wikidrive-app-wikidrive-mcp)
 
-![WikiDrive — Shareable Cloud LLM Wiki](./assets/demo.gif)
+[![Sample team chat showing two people reviewing an AI draft](https://wikidrive.app/og-review-en.png)](https://wikidrive.app/en/try/review/?utm_source=github&utm_medium=referral&utm_campaign=messenger_pair_01&utm_content=mcp)
 
 `wikidrive-mcp` is the official zero-dependency Node.js (`18.18+`) `stdio` MCP bridge to `https://wikidrive.app/mcp` with OAuth 2.1 (DCR + PKCE). You can also connect directly to `https://wikidrive.app/mcp` without installing this package.
 
 ---
 
+## Ask a teammate to choose
+
+[Try the A/B review](https://wikidrive.app/en/try/review/?utm_source=github&utm_medium=referral&utm_campaign=messenger_pair_01&utm_content=mcp) · [한국어로 체험하기](https://wikidrive.app/try/review/?utm_source=github&utm_medium=referral&utm_campaign=messenger_pair_01&utm_content=mcp)
+
+The browser demo uses sample data. You can pick A or B without signing in or sending a message.
+
+Once you connect WikiDrive, try this in your MCP client.
+
+> Write two subject lines for a weekly report email. One should focus on saving time, the other on delivery every Monday at 9 a.m. Show me both and list my WikiDrive team chats. Wait for me to pick a room.
+
+After checking the text and the destination, replace `<team>` with a team you belong to.
+
+> Post A and B in the WikiDrive team chat for `<team>` and ask “Which one would you use, and why?” Keep the rest of this conversation private.
+
+The second request sends a real message to the selected team. Only use text you can share with everyone in that room.
+
 ## How it works
 
 1. **Connect once:** Link WikiDrive across **ChatGPT, Claude, Cursor, and Gemini CLI** (plus Claude Code, Codex, and Windsurf).
 2. **Start in 1 prompt (Bootstrap):** Ask your AI `"Organize what you know about me into my WikiDrive LLM Wiki"` (or use the `bootstrap_wiki` MCP prompt), then click the link in the reply to view your live wiki graph in [My Drive](https://wikidrive.app/en-global/studio?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp).
-3. **Remember & share like Google Drive:** Every connected AI recalls your rules (`wikidrive_recall`) and saves updates with secret masking and 1-step undo. Keep docs **Private by default**, share by **Invite/Link (`/w/...`)**, or **Share publicly** on Explore.
+3. **Reuse your notes.** Ask your connected assistant to look up your rules with `wikidrive_recall`. Choose which documents to share by invitation or link.
+
+<details>
+<summary>Personal wiki walkthrough</summary>
+
+![Personal wiki walkthrough](./assets/demo.gif)
+
+</details>
 
 Free to start at [wikidrive.app](https://wikidrive.app/en-global?utm_source=github&utm_medium=readme&utm_campaign=wikidrive_mcp) — inspect, graph, edit, or undo everything in plain text anytime. Say `"don't record"` to pause saving in any chat.
 
@@ -188,6 +211,7 @@ Precedence: **CLI flag > environment variable > `~/.wikidrive/credentials.json`*
 | `wikidrive_undo_doc` | Write | Undo the latest AI change to a document in one step |
 | `wikidrive_stats` | Read-only | See how your AIs used WikiDrive over 7 days, 30 days and all time |
 | `wikidrive_workspaces` | Read-only | List your WikiDrive workspaces (My Drive and invited workspaces) |
+| `wikidrive_team_post` | Write | Post a short message to a team chat you specify, optionally attaching a document you own |
 | `wikidrive_consult_agent` | Read-only | Run a task through a shared Human Agent you have access to, without exposing its private rules |
 
 ### MCP Prompts & Resources
