@@ -13,11 +13,27 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install mcp-publisher
         run: |
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
           chmod +x mcp-publisher
+      - name: Wait for npm package propagation
+        run: |
+          VERSION=$(node -p "require('./server.json').version")
+          PKG=$(node -p "require('./server.json').packages[0].identifier")
+          EXPECTED_MCP_NAME=$(node -p "require('./server.json').name")
+          for i in $(seq 1 18); do
+            ACTUAL=$(npm view "${PKG}@${VERSION}" mcpName 2>/dev/null || true)
+            if [ "$ACTUAL" = "$EXPECTED_MCP_NAME" ]; then
+              echo "Verified ${PKG}@${VERSION} on npm (mcpName=${ACTUAL})"
+              exit 0
+            fi
+            echo "Waiting for ${PKG}@${VERSION} on npm (attempt ${i}/18)..."
+            sleep 5
+          done
+          echo "::error::${PKG}@${VERSION} not found on npm with mcpName=${EXPECTED_MCP_NAME}. Run npm publish before creating the GitHub release."
+          exit 1
       - name: Authenticate via GitHub OIDC & Publish server.json
         run: |
           ./mcp-publisher login github-oidc

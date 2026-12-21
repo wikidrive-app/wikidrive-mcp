@@ -159,7 +159,10 @@ test('maskToken masks long and short tokens safely and PACKAGE_VERSION is presen
   assert.equal(maskToken(sampleLong), 'seed_at_0123...cdef');
   assert.match(PACKAGE_VERSION, /^\d+\.\d+\.\d+/);
   const { readFile } = await import('node:fs/promises');
+  const pkgJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const serverJson = JSON.parse(await readFile(new URL('../server.json', import.meta.url), 'utf8'));
   assert.ok(serverJson.description.length <= 100, `server.json description must be <= 100 chars, got ${serverJson.description.length}`);
   assert.equal(serverJson.version, PACKAGE_VERSION);
+  assert.equal(serverJson.packages[0].version, PACKAGE_VERSION);
+  assert.equal(serverJson.name, pkgJson.mcpName);
 });
