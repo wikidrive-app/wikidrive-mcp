@@ -1,8 +1,8 @@
 {
   "name": "wikidrive-mcp",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "mcpName": "io.github.wikidrive-app/wikidrive-mcp",
-  "description": "Connect your AI to WikiDrive. Choose a chat and review a reply before sharing it.",
+  "description": "Fast WikiDrive MCP bridge: confirm chatrooms, upload exact original files (up to 90 MiB) with brief context, and download room messages or attachments directly to disk.",
   "license": "MIT",
   "type": "module",
   "engines": {

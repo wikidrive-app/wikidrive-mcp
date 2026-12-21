@@ -1,5 +1,8 @@
+import dns from 'node:dns';
 import { authenticate, refreshAccessToken } from './auth.js';
 import { clearCredentials, saveCredentials } from './config.js';
+
+try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 
 export class TransportError extends Error {
   constructor(message, { status = 500, code = 'transport_error', body = null } = {}) {

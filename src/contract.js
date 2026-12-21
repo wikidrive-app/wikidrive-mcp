@@ -419,7 +419,7 @@ export const SERVER_INFO = {
 };
 
 export const INSPECTOR_INSTRUCTIONS =
-  'WikiDrive connects AI to My Chat and team conversations. When asked to choose a chat call wikidrive_workspaces once. Show numbered names if no picker is available. Do not read messages or post on selection alone. Draft here, then send only the content and destination approved by the user. Report success only after the tool confirms it.';
+  'WikiDrive connects AI to My Chat, team chats, DMs and shared files. 1) When the target chat is unclear, call wikidrive_workspaces and ask which chat to use — never guess or silently dump to My Chat. 2) Upload original files intact via wikidrive_team_post (using local_path on this local bridge, or file/local_file/inline_file) with a 1–2 line message and brief decisions/next_steps/open_questions. 3) Pull room messages with wikidrive_recall and download original attachments via wikidrive_download_file (using save_dir on this local bridge). Report success only after the tool confirms it.';
 
 export function negotiateProtocolVersion(requested) {
   if (typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested)) {

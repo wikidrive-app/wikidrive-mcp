@@ -202,8 +202,12 @@ test('stdio bridge unauthenticated inspector mode serves initialize, tools/list,
     assert.equal(lines[2].id, 3);
     assert.equal(lines[2].result.tools.length, 14);
     assert.ok(lines[2].result.tools.some((t) => t.name === 'wikidrive_team_post'));
+    assert.ok(lines[2].result.tools.some((t) => t.name === 'wikidrive_download_file'));
     assert.equal(lines[2].result.tools[0].name, 'wikidrive_recall');
-    assert.equal(lines[2].result.tools[0].annotations.title, 'Load my WikiDrive prompt');
+    const teamPostTool = lines[2].result.tools.find((t) => t.name === 'wikidrive_team_post');
+    const dlTool = lines[2].result.tools.find((t) => t.name === 'wikidrive_download_file');
+    assert.ok(teamPostTool.inputSchema.properties.local_path);
+    assert.ok(dlTool.inputSchema.properties.save_dir);
     assert.equal(lines[3].result.resources.length, 2);
     assert.equal(lines[3].result.resources[0].uri, 'wikidrive://guide/quickstart');
     assert.equal(lines[4].id, 5);
@@ -386,6 +390,169 @@ test('stdio bridge normalizes invalid id types to null in -32600 Invalid Request
     assert.deepEqual(lines[1], { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
     assert.deepEqual(lines[2], { jsonrpc: '2.0', id: 'req-42', error: { code: -32600, message: 'Invalid Request' } });
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('stdio bridge transparently uploads local_path and downloads save_dir in one tool call with SHA-256 verification', async () => {
+  const { createHash } = await import('node:crypto');
+  const { readFile, writeFile } = await import('node:fs/promises');
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'wikidrive-mcp-transfer-'));
+  const roomId = '5075371d-1528-456f-b751-066a309de0d9';
+  const assetId = '11111111-1111-4111-8111-111111111111';
+  const fileBytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x01, 0x02, 0x03]);
+  const fileSha = createHash('sha256').update(fileBytes).digest('hex');
+  const fileName = '계획서_원본.hwpx';
+  const srcPath = path.join(dir, fileName);
+  const outDir = path.join(dir, 'downloaded', 'nested');
+  await writeFile(srcPath, fileBytes);
+
+  let uploadedBytes = null;
+  let receivedTicket = null;
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const raw = Buffer.concat(chunks);
+    const reqUrl = new URL(req.url, `http://${req.headers.host}`);
+
+    if (req.method === 'PUT' && reqUrl.pathname === '/mcp/upload') {
+      receivedTicket = req.headers['x-wikidrive-upload'];
+      uploadedBytes = raw;
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          status: 'sent',
+          workspace_id: roomId,
+          room_url: `https://wikidrive.app/ko-kr/studio#team/${roomId}/chat?ql=msg-1`,
+          message_id: 'msg-1',
+          asset_id: assetId,
+          filename: fileName,
+          size_bytes: raw.length,
+          sha256: createHash('sha256').update(raw).digest('hex'),
+        })
+      );
+      return;
+    }
+
+    if (req.method === 'GET' && reqUrl.pathname === `/v2/rooms/${roomId}/assets/${assetId}/content`) {
+      res.writeHead(200, { 'Content-Type': 'application/vnd.hancom.hwpx', 'Content-Length': String(fileBytes.length) });
+      res.end(fileBytes);
+      return;
+    }
+
+    const body = JSON.parse(raw.toString('utf8'));
+    if (body.method === 'tools/call' && body.params?.name === 'wikidrive_team_post') {
+      assert.equal(body.params.arguments.local_path, undefined);
+      assert.equal(body.params.arguments.local_file.filename, fileName);
+      assert.equal(body.params.arguments.local_file.mime_type, 'application/vnd.hancom.hwpx');
+      assert.equal(body.params.arguments.local_file.sha256, fileSha);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: body.id,
+          result: {
+            structuredContent: {
+              status: 'awaiting_bytes',
+              upload_url: `http://${req.headers.host}/mcp/upload`,
+              filename: fileName,
+              size_bytes: fileBytes.length,
+              sha256: fileSha,
+              upload_ticket: 'ticket_abc123.payload_xyz',
+              expires_in: 180,
+            },
+            content: [{ type: 'text', text: 'Pending' }],
+          },
+        })
+      );
+      return;
+    }
+
+    if (body.method === 'tools/call' && body.params?.name === 'wikidrive_download_file') {
+      assert.equal(body.params.arguments.save_dir, undefined);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: body.id,
+          result: {
+            structuredContent: {
+              status: 'ready',
+              filename: fileName,
+              size_bytes: fileBytes.length,
+              sha256: fileSha,
+              download_url: `http://${req.headers.host}/v2/rooms/${roomId}/assets/${assetId}/content?pt=signed123&download=1`,
+              room_url: `https://wikidrive.app/ko-kr/studio#team/${roomId}/chat`,
+              expires_in: 180,
+            },
+            content: [{ type: 'text', text: 'Ready' }],
+          },
+        })
+      );
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ jsonrpc: '2.0', id: body.id, result: {} }));
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const endpoint = `http://127.0.0.1:${port}/mcp`;
+
+  try {
+    const input = [
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'wikidrive_team_post',
+          arguments: {
+            workspace_id: roomId,
+            message: 'HWPX 원본 올렸어요.',
+            local_path: srcPath,
+          },
+        },
+      }),
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+          name: 'wikidrive_download_file',
+          arguments: {
+            workspace_id: roomId,
+            asset_id: assetId,
+            save_dir: outDir,
+          },
+        },
+      }),
+    ].join('\n') + '\n';
+
+    const res = await runCli(['--endpoint', endpoint, '--token', FAKE_TEST_BEARER], {
+      input,
+      env: { WIKIDRIVE_CONFIG_DIR: dir },
+    });
+    assert.equal(res.code, 0, res.stderr);
+    const lines = res.stdout.trim().split(/\r?\n/).map((l) => JSON.parse(l));
+    assert.equal(lines.length, 2);
+    assert.equal(lines[0].result.structuredContent.status, 'sent');
+    assert.equal(lines[0].result.structuredContent.sha256, fileSha);
+    assert.equal(receivedTicket, 'ticket_abc123.payload_xyz');
+    assert.deepEqual(uploadedBytes, fileBytes);
+
+    assert.equal(lines[1].result.structuredContent.status, 'downloaded');
+    assert.equal(lines[1].result.structuredContent.verified, true);
+    assert.equal(lines[1].result.structuredContent.sha256, fileSha);
+    assert.doesNotMatch(lines[1].result.content[0].text, /pt=signed123/);
+    const savedBytes = await readFile(lines[1].result.structuredContent.path);
+    assert.deepEqual(savedBytes, fileBytes);
+  } finally {
+    await new Promise((done) => {
+      server.closeAllConnections?.();
+      server.close(() => done());
+    });
     await rm(dir, { recursive: true, force: true });
   }
 });

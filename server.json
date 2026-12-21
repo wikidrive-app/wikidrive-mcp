@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.wikidrive-app/wikidrive-mcp",
   "title": "WikiDrive",
-  "description": "Connect your AI to WikiDrive. Choose a chat and review a reply before sharing it.",
-  "version": "1.2.1",
+  "description": "Fast WikiDrive MCP bridge: confirm chatrooms, upload exact original files with brief context, and download room messages or attachments directly to disk.",
+  "version": "1.3.0",
   "websiteUrl": "https://wikidrive.app/en-global",
   "icons": [
     {
@@ -31,7 +31,7 @@
     {
       "registryType": "npm",
       "identifier": "wikidrive-mcp",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
