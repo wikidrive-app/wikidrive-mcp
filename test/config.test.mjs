@@ -152,10 +152,14 @@ test('resolveConfig enforces CLI > env > credentials precedence and origin isola
   }
 });
 
-test('maskToken masks long and short tokens safely and PACKAGE_VERSION is present', () => {
+test('maskToken masks long and short tokens safely and PACKAGE_VERSION is present', async () => {
   assert.equal(maskToken(null), '(none)');
   assert.equal(maskToken('short'), '***');
   const sampleLong = ['seed', 'at', '0123456789abcdef'].join('_');
   assert.equal(maskToken(sampleLong), 'seed_at_0123...cdef');
   assert.match(PACKAGE_VERSION, /^\d+\.\d+\.\d+/);
+  const { readFile } = await import('node:fs/promises');
+  const serverJson = JSON.parse(await readFile(new URL('../server.json', import.meta.url), 'utf8'));
+  assert.ok(serverJson.description.length <= 100, `server.json description must be <= 100 chars, got ${serverJson.description.length}`);
+  assert.equal(serverJson.version, PACKAGE_VERSION);
 });
